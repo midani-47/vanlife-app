@@ -1,0 +1,18 @@
+[
+  {"name": "Vienna", "lat": 48.2082, "lon": 16.3738, "zoom": 7, "x": 69, "y": 44},
+  {"name": "Vienna", "lat": 48.2082, "lon": 16.3738, "zoom": 14, "x": 8937, "y": 5681},
+  {"name": "Reykjavik", "lat": 64.1466, "lon": -21.9426, "zoom": 7, "x": 56, "y": 34},
+  {"name": "Reykjavik", "lat": 64.1466, "lon": -21.9426, "zoom": 14, "x": 7193, "y": 4354},
+  {"name": "Lisbon", "lat": 38.7223, "lon": -9.1393, "zoom": 7, "x": 60, "y": 49},
+  {"name": "Lisbon", "lat": 38.7223, "lon": -9.1393, "zoom": 14, "x": 7776, "y": 6277},
+  {"name": "Greenwich, just west", "lat": 51.4779, "lon": -0.0001, "zoom": 7, "x": 63, "y": 42},
+  {"name": "Greenwich, just west", "lat": 51.4779, "lon": -0.0001, "zoom": 14, "x": 8191, "y": 5450},
+  {"name": "Greenwich, just east", "lat": 51.4779, "lon": 0.0001, "zoom": 7, "x": 64, "y": 42},
+  {"name": "Greenwich, just east", "lat": 51.4779, "lon": 0.0001, "zoom": 14, "x": 8192, "y": 5450},
+  {"name": "North Cape", "lat": 71.1725, "lon": 25.7844, "zoom": 7, "x": 73, "y": 27},
+  {"name": "North Cape", "lat": 71.1725, "lon": 25.7844, "zoom": 14, "x": 9365, "y": 3506},
+  {"name": "Heraklion", "lat": 35.3387, "lon": 25.1442, "zoom": 7, "x": 72, "y": 50},
+  {"name": "Heraklion", "lat": 35.3387, "lon": 25.1442, "zoom": 14, "x": 9336, "y": 6470},
+  {"name": "Sydney", "lat": -33.8688, "lon": 151.2093, "zoom": 7, "x": 117, "y": 76},
+  {"name": "Sydney", "lat": -33.8688, "lon": 151.2093, "zoom": 14, "x": 15073, "y": 9831}
+]

@@ -1,0 +1,66 @@
+# Tests every change. On the main branch it also builds the site and puts it on GitHub Pages.
+name: Test and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # also started by "Place data" after every weekly update
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:data
+      - run: npm run build
+      - run: npm run test:e2e # in the Chrome that is installed on the runner
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Fetch the latest place data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p public/data
+          gh release download data --pattern data.tar.gz --output data.tar.gz
+          tar -xzf data.tar.gz -C public/data
+          test -s public/data/meta.json
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: pages
+        uses: actions/deploy-pages@v5

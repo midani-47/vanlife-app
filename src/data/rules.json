@@ -1,0 +1,1134 @@
+{
+ "checked": "25/12/2026",
+ "countries": [
+  {
+   "cc": "AL",
+   "name": "Albania",
+   "native": "Shqipëria",
+   "eu": false,
+   "status": "ok",
+   "short": "Camping is generally allowed; national parks and protected areas differ.",
+   "detail": "ADAC says camping is generally allowed but may be banned or restricted in national parks and some protected areas. Private land needs the owner's consent. Check with the municipality, especially on the busy coast.",
+   "fine": null,
+   "roads": {
+    "type": "some tolls",
+    "url": "https://ahc.al/"
+   },
+   "sources": [
+    {
+     "url": "https://www.adac.de/reise-freizeit/reiseplanung/reiseziele/albanien/fahrzeug/",
+     "publisher": "ADAC",
+     "date": "23/04/2026",
+     "quote": "In Albanien ist Camping grundsätzlich erlaubt, kann in Nationalparks und bestimmten Schutzgebieten jedoch verboten oder eingeschränkt sein."
+    },
+    {
+     "url": "https://www.tcs.ch/de/camping-reisen/camping-insider/ratgeber/reisevorbereitung/wild-campen-in-europa.php",
+     "publisher": "TCS",
+     "date": "undated",
+     "quote": "Wild campen ist erlaubt"
+    }
+   ],
+   "certainty": "medium",
+   "conflict": null
+  },
+  {
+   "cc": "AT",
+   "name": "Austria",
+   "native": "Österreich",
+   "eu": true,
+   "status": "local",
+   "short": "Depends on the federal state and municipality; many places ban it.",
+   "detail": "Camping law differs by state: Tyrol, Vienna, Carinthia and Lower Austria generally ban it, Upper Austria and Vorarlberg leave it to municipalities, Styria and Salzburg allow it under conditions. Protected areas are stricter.",
+   "fine": "Up to 14,500 euros in protected areas",
+   "roads": {
+    "type": "vignette",
+    "url": "https://shop.asfinag.at/en/"
+   },
+   "sources": [
+    {
+     "url": "https://www.oeamtc.at/presse/oecc-wildcampen-kann-teuer-werden-diese-regeln-gelten-in-oesterreich-und-europa-88530073",
+     "publisher": "ÖAMTC / Österreichischer Camping Club",
+     "date": "30/07/2026",
+     "quote": "Während in der Steiermark oder Salzburg das Campieren unter bestimmten Voraussetzungen möglich ist, herrscht in Tirol, Wien, Kärnten und Niederösterreich grundsätzlich ein Verbot."
+    },
+    {
+     "url": "https://www.oeamtc.at/presse/oecc-wildcampen-kann-teuer-werden-diese-regeln-gelten-in-oesterreich-und-europa-88530073",
+     "publisher": "ÖAMTC / Österreichischer Camping Club",
+     "date": "30/07/2026",
+     "quote": "\"Ob das Übernachten zulässig ist, hängt von den jeweiligen landesrechtlichen Bestimmungen und teilweise auch von örtlichen Regelungen ab."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": "The ÖAMTC release describes state camping bans and does not say clearly whether sleeping in a legally parked vehicle without camping gear counts as camping in each state."
+  },
+  {
+   "cc": "BE",
+   "name": "Belgium",
+   "native": "België Belgique",
+   "eu": true,
+   "status": "ok",
+   "short": "Sleeping in a legally parked camper is allowed unless a local ban applies.",
+   "detail": "You may sleep inside a properly parked camper, but camping on the public road (awning, blocks, supports) is banned. Some towns and cities restrict overnighting, so check signs and the municipality.",
+   "fine": null,
+   "roads": {
+    "type": "free",
+    "url": "https://wegenenverkeer.be/",
+    "note": "From 01/05/2027 vehicles up to 3.5 t need a digital vignette on motorways and regional roads, on sale from 02/04/2027."
+   },
+   "sources": [
+    {
+     "url": "https://www.vrt.be/vrtnws/nl/2024/07/23/parkeren-camper-kampeerwagen/",
+     "publisher": "VRT NWS",
+     "date": "05/02/2025",
+     "quote": "Het is in principe overal toegelaten om te overnachten in je camper, op voorwaarde dat die reglementair geparkeerd staat."
+    },
+    {
+     "url": "https://www.tcs.ch/de/camping-reisen/camping-insider/ratgeber/reisevorbereitung/wild-campen-in-europa.php",
+     "publisher": "TCS",
+     "date": "undated",
+     "quote": "Einmaliges Übernachten auf einem öffentlichen Parkplatz ist erlaubt."
+    },
+    {
+     "url": "https://www.vlaanderen.be/vlaamse-belastingdienst/wegenvignet-vanaf-1-mei-2027",
+     "publisher": "Vlaamse Belastingdienst",
+     "date": "undated",
+     "quote": "Het vignet zal verplicht zijn vanaf 1 mei 2027 en al aan te kopen vanaf 2 april 2027."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": null
+  },
+  {
+   "cc": "BA",
+   "name": "Bosnia and Herzegovina",
+   "native": "Bosna i Hercegovina",
+   "eu": false,
+   "status": "no",
+   "short": "Motoring clubs report free camping as banned; use campsites.",
+   "detail": "ADAC states free camping is generally forbidden; private land needs the owner's prior permission. No national legal text on sleeping in a parked campervan was found, and rules may differ between entities and cantons. Stay on paved ways because of mine risk.",
+   "fine": null,
+   "roads": {
+    "type": "distance toll",
+    "url": "https://www.jpautoceste.ba/"
+   },
+   "sources": [
+    {
+     "url": "https://www.adac.de/reise-freizeit/reiseplanung/reiseziele/bosnien-herzegowina/fahrzeug/",
+     "publisher": "ADAC",
+     "date": "23/04/2026",
+     "quote": "In Bosnien und Herzegowina ist das Freie Campen grundsätzlich verboten."
+    },
+    {
+     "url": "https://www.promobil.de/tipps/wohnmobil-verkehrsvorschriften-europa/",
+     "publisher": "promobil",
+     "date": "29/02/2024",
+     "quote": "Nicht gestattet ist es in Bosnien-Herzegowina, Bulgarien, Dänemark, Griechenland"
+    }
+   ],
+   "certainty": "low",
+   "conflict": null
+  },
+  {
+   "cc": "BG",
+   "name": "Bulgaria",
+   "native": "България",
+   "eu": true,
+   "status": "no",
+   "short": "Clubs report free camping as banned; coast and dunes are the strictest.",
+   "detail": "ADAC and TCS state free camping is generally forbidden. The national legal rules found concern the Black Sea coast, beaches and dunes, where campers are restricted to campsites; an ordinance on other temporary spots was not confirmed as adopted. No clear rule for town car parks.",
+   "fine": null,
+   "roads": {
+    "type": "vignette",
+    "url": "https://www.bgtoll.bg/"
+   },
+   "sources": [
+    {
+     "url": "https://www.adac.de/reise-freizeit/reiseplanung/reiseziele/bulgarien/fahrzeug/",
+     "publisher": "ADAC",
+     "date": "14/09/2026",
+     "quote": "In Bulgarien ist das Freie Campen grundsätzlich verboten."
+    },
+    {
+     "url": "https://bnr.bg/sofia/post/102154523/zabrana-za-svobodno-kampinguvane-ili-ogranichenie-na-lichnata-svoboda",
+     "publisher": "BNR (Bulgarian National Radio)",
+     "date": "09/05/2025",
+     "quote": "По отношение на свободното къмпингуване по българското Черноморие, Вълев уточни, че все още не е приета наредба"
+    }
+   ],
+   "certainty": "low",
+   "conflict": "Club overviews report a general ban, but the Bulgarian sources found only discuss restrictions on the Black Sea coast."
+  },
+  {
+   "cc": "HR",
+   "name": "Croatia",
+   "native": "Hrvatska",
+   "eu": true,
+   "status": "no",
+   "short": "Staying in a camper outside campsites or designated areas is illegal.",
+   "detail": "The law defines camping as a stay in a motorhome among other things and bans it outside campsites and places set aside for it, including public car parks. Enforcement is by tourist inspectors and municipal wardens, mostly on the coast. Fines rise on 01/01/2027.",
+   "fine": "About EUR 199 to 1,327 until 31/12/2026; EUR 570 to 4,000 from 01/01/2027",
+   "roads": {
+    "type": "distance toll",
+    "url": "https://www.hac.hr/hr"
+   },
+   "sources": [
+    {
+     "url": "https://www.camping.hr/camping-croatia/faq",
+     "publisher": "Croatian Camping Association",
+     "date": "undated",
+     "quote": "In Croatia it is strictly forbidden to camp in open areas outside registered campsites. Illegal camping is punishable by law."
+    },
+    {
+     "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/full/2026_12_142_1782.html",
+     "publisher": "Narodne novine 142/2026 (official gazette)",
+     "date": "09/12/2026",
+     "quote": "Novčanom kaznom u iznosu od 570,00 do 4000,00 eura kaznit će se za prekršaj osoba koja kampira izvan kampova"
+    },
+    {
+     "url": "https://www.iusinfo.hr/aktualno/u-sredistu/kolike-su-kazne-za-kampiranje-izvan-kampova-56132",
+     "publisher": "IUS-INFO",
+     "date": "18/08/2023",
+     "quote": "novčanom kaznom od 1500,00 do 10.000,00 kuna (od 199,08 do 1327,23 eura"
+    }
+   ],
+   "certainty": "high",
+   "conflict": null
+  },
+  {
+   "cc": "CZ",
+   "name": "Czechia",
+   "native": "Česko",
+   "eu": true,
+   "status": "ok",
+   "short": "Sleeping where you may legally park is accepted; no camping outside.",
+   "detail": "Czech sources say an overnight inside a parked vehicle is legal off private land and protected areas. Awnings, chairs or a tent make it camping. In national parks and protected landscape areas vehicles must stay on roads, and some parks ban overnighting. Signs may forbid it.",
+   "fine": null,
+   "roads": {
+    "type": "vignette",
+    "url": "https://edalnice.gov.cz/"
+   },
+   "sources": [
+    {
+     "url": "https://www.garaz.cz/clanek/jak-levne-na-dovolenou-spat-v-aute-se-nesmi-zdaleka-vsude-21001513",
+     "publisher": "Garáž.cz (Seznam motoring magazine)",
+     "date": "03/07/2025",
+     "quote": "U nás je přenocování v autě i ve stanu mimo soukromé pozemky a chráněné oblasti legální."
+    },
+    {
+     "url": "https://www.rollway.cz/obytnym-autem-po-cesku/",
+     "publisher": "Rollway.cz",
+     "date": "29/09/2026",
+     "quote": "Přespat v obytném autě smíte na ulici i parkovišti všude, kde stání nezakazuje dopravní značka, zákon ani obecní vyhláška."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": "ADAC says free camping is not allowed in Czechia and promobil lists it among countries where overnighting outside sites is not permitted."
+  },
+  {
+   "cc": "DK",
+   "name": "Denmark",
+   "native": "Danmark",
+   "eu": true,
+   "status": "rest",
+   "short": "You may rest in a parked motorhome in towns; obey signs, no camping.",
+   "detail": "Motorhomes follow the same parking rules as other vehicles, and resting in the bed while parked is allowed. Tables, grills or awnings need permission. Beaches, forests, parks and nature areas are generally closed to vehicles.",
+   "fine": null,
+   "roads": {
+    "type": "some tolls",
+    "url": "https://storebaelt.dk/en/"
+   },
+   "sources": [
+    {
+     "url": "https://plst.dk/Media/638693437275913257/Autocamperfolder%20-%20engelsk%20(final).pdf",
+     "publisher": "Danish Agency for Planning and Rural Districts (plst.dk)",
+     "date": "undated",
+     "quote": "It is also permitted, while parked, to rest"
+    },
+    {
+     "url": "https://plst.dk/Media/638693437275913257/Autocamperfolder%20-%20engelsk%20(final).pdf",
+     "publisher": "Danish Agency for Planning and Rural Districts (plst.dk)",
+     "date": "undated",
+     "quote": "that a motorhome is subject to the same regulations that"
+    }
+   ],
+   "certainty": "medium",
+   "conflict": "The official folder speaks of resting while parked and does not say in terms that a whole night is allowed."
+  },
+  {
+   "cc": "GB",
+   "name": "England and Wales",
+   "native": "England Wales Cymru",
+   "eu": false,
+   "status": "local",
+   "short": "No national ban, no general right; councils and landowners decide.",
+   "detail": "No single law bans sleeping in a campervan, but councils restrict it by traffic and car park orders, often in seaside and tourist areas, and private land needs permission. Check signs.",
+   "fine": null,
+   "roads": {
+    "type": "some tolls",
+    "url": "https://www.gov.uk/uk-toll-roads"
+   },
+   "sources": [
+    {
+     "url": "https://www.vanventures.co.uk/overnight-parking-laws-in-england-scotland-and-wales-what-actually-applies-to-campervans/",
+     "publisher": "Van Ventures",
+     "date": "22/11/2026",
+     "quote": "England doesn’t have one national law that specifically bans sleeping in a campervan. That doesn’t mean there’s a general right to stay overnight wherever parking is allowed."
+    },
+    {
+     "url": "https://www.torbay.gov.uk/parking/campervans",
+     "publisher": "Torbay Council",
+     "date": "undated",
+     "quote": "Overnight sleeping in vehicles or camping is not permitted, nor is the heating, cooking or preparing of food."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": null
+  },
+  {
+   "cc": "EE",
+   "name": "Estonia",
+   "native": "Eesti",
+   "eu": true,
+   "status": "ok",
+   "short": "Allowed if legally parked; after dark outside towns only car parks.",
+   "detail": "No ban on sleeping in a parked camper was found. Outside built-up areas, after dark you may park only in a car park or rest area. Access rights do not cover motor vehicles on other people's land. Some towns restrict motorhomes.",
+   "fine": null,
+   "roads": {
+    "type": "free",
+    "url": "https://www.transpordiamet.ee/en"
+   },
+   "sources": [
+    {
+     "url": "https://www.transpordiamet.ee/media/326/download",
+     "publisher": "Estonian Transport Administration (traffic rules, PDF)",
+     "date": "undated",
+     "quote": "Pimeda ajal tohib väljaspool asulat sõidukit parkida ainult parklas või puhkekohas."
+    },
+    {
+     "url": "https://www.vansloth.com/country-guides/estonia/sleeping/",
+     "publisher": "Vansloth",
+     "date": "18/09/2026",
+     "quote": "permission is not presumed for being on another person's land with a motor vehicle"
+    }
+   ],
+   "certainty": "low",
+   "conflict": null
+  },
+  {
+   "cc": "FI",
+   "name": "Finland",
+   "native": "Suomi Finland",
+   "eu": true,
+   "status": "ok",
+   "short": "Allowed where parking is allowed, short stay such as evening to morning.",
+   "detail": "You may sleep in a vehicle where parking is permitted, with nothing visible outside. Parking off road needs the landowner's permission. Car park operators may limit overnight stays, and nature reserves often require marked places.",
+   "fine": null,
+   "roads": {
+    "type": "free",
+    "url": "https://vayla.fi/en/frontpage"
+   },
+   "sources": [
+    {
+     "url": "https://www.autoliitto.fi/uutiset/villi-leiriytyminen-ja-autossa-yopyminen-suomessa/",
+     "publisher": "Autoliitto",
+     "date": "26/05/2026",
+     "quote": "Metsähallituksen mukaan autossa, matkailuautossa tai asuntovaunussa voi yöpyä paikoissa, joissa pysäköinti on sallittua."
+    },
+    {
+     "url": "https://www.autoliitto.fi/uutiset/villi-leiriytyminen-ja-autossa-yopyminen-suomessa/",
+     "publisher": "Autoliitto",
+     "date": "26/05/2026",
+     "quote": "Kyse on kuitenkin lyhytaikaisesta oleskelusta"
+    }
+   ],
+   "certainty": "high",
+   "conflict": null
+  },
+  {
+   "cc": "FR",
+   "name": "France",
+   "native": "France",
+   "eu": true,
+   "status": "ok",
+   "short": "Allowed like any parked vehicle unless a local order bans it; no camping.",
+   "detail": "Motorhomes may park on public land if not dangerous, obstructive or abusive, and you may sleep inside. Putting out awnings or furniture is camping. Mayors can restrict parking by reasoned local order, common on coasts and at tourist sites.",
+   "fine": null,
+   "roads": {
+    "type": "distance toll",
+    "url": "https://www.vinci-autoroutes.com/fr/"
+   },
+   "sources": [
+    {
+     "url": "https://www.senat.fr/questions/base/2025/qSEQ250504932.html",
+     "publisher": "Sénat (answer by the transport ministry)",
+     "date": "17/07/2025",
+     "quote": "les camping-cars ne sauraient être privés du droit de stationner sur le domaine public, dès lors que leur arrêt ou leur stationnement n'est ni dangereux, ni gênant ni abusif"
+    },
+    {
+     "url": "https://www.matmut.fr/assurance/camping-car/conseils/reglementation-stationner-camping-car",
+     "publisher": "Matmut",
+     "date": "undated",
+     "quote": "Si vous souhaitez simplement faire un stop sur une place de stationnement tout en restant à l’intérieur de votre camping-car, y compris pour dormir, vous avez le droit."
+    }
+   ],
+   "certainty": "high",
+   "conflict": "ÖCC says free standing is banned along the coast and near many sights, and TCS says public car park overnights need local permission."
+  },
+  {
+   "cc": "DE",
+   "name": "Germany",
+   "native": "Deutschland",
+   "eu": true,
+   "status": "rest",
+   "short": "One night in the vehicle is fine to become fit to drive again; no camping.",
+   "detail": "A tired driver may park and sleep in the vehicle until fit to drive. Using the road or car park as a holiday pitch, or putting things outside, is not covered. Signs, nature reserves and national parks are stricter.",
+   "fine": "Usually 5 to 80 euros per person for unauthorised camping",
+   "roads": {
+    "type": "free",
+    "url": "https://www.autobahn.de/"
+   },
+   "sources": [
+    {
+     "url": "https://presse.adac.de/meldungen/adac-ev/verkehr/urlaub-mit-dem-reisemobil.html",
+     "publisher": "ADAC",
+     "date": "08/08/2024",
+     "quote": "Generell ist es in Deutschland erlaubt, außerhalb eines Campingplatzes zu parken, um die Fahrtüchtigkeit wiederherzustellen."
+    },
+    {
+     "url": "https://www.pincamp.de/magazin/ratgeber/camping-wissen/wildcampen-in-europa",
+     "publisher": "PiNCAMP (ADAC camping portal)",
+     "date": "03/08/2026",
+     "quote": "Das bewegt sich in der Regel zwischen 5 und 80 Euro pro Person."
+    }
+   ],
+   "certainty": "high",
+   "conflict": "ÖCC speaks of a maximum of 10 hours, while promobil states that no such hour limit is written in any law."
+  },
+  {
+   "cc": "GR",
+   "name": "Greece",
+   "native": "Ελλάδα",
+   "eu": true,
+   "status": "ok",
+   "short": "Sleeping in a legally parked campervan is not camping; nothing outside.",
+   "detail": "Police clarified in 2026 that being inside a legally parked motorhome, also at night, is not camping by itself. Camping stays banned; law 5170/2025 is strict at beaches, coasts, forests and archaeological sites. Municipal signs apply; over 7.5 m is limited to 24 h in towns.",
+   "fine": "EUR 300 per person; up to EUR 3,000 and 3 months' prison if taken to court",
+   "roads": {
+    "type": "distance toll",
+    "url": "https://www.aodos.gr/"
+   },
+   "sources": [
+    {
+     "url": "https://outdoormonster.de/ratgeber/griechenland-wohnmobil-uebernachten-wildcampen-polizei/",
+     "publisher": "outdoormonster (police letter of 07/07/2026)",
+     "date": "04/11/2026",
+     "quote": "Wer sein Wohnmobil legal abstellt, verstößt laut dem Schreiben nicht allein dadurch gegen das Campingverbot, dass er sich im Fahrzeug aufhält. Das gilt auch nachts."
+    },
+    {
+     "url": "https://www.iefimerida.gr/ellada/trohospita-ta-nea-dedomena",
+     "publisher": "iefimerida (SEARTE statement on police order 1246/26/351380)",
+     "date": "12/06/2026",
+     "quote": "διασφαλίζει ότι η νόμιμη στάθμευση δεν θα μπερδεύεται πλέον με παράνομη κατασκήνωση."
+    },
+    {
+     "url": "https://www.adac.de/news/reise-griechenland-strengere-regeln-wohnmobile/",
+     "publisher": "ADAC",
+     "date": "21/08/2025",
+     "quote": "Pro Person können 300 Euro fällig werden."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": "ADAC (21/08/2025) says the parking rules expressly cover parking only and not camping, and ÖAMTC (30/07/2026) still says free standing is banned in Greece, while the police clarification reported for 2026 accepts sleeping in a legally parked vehicle."
+  },
+  {
+   "cc": "HU",
+   "name": "Hungary",
+   "native": "Magyarország",
+   "eu": true,
+   "status": "no",
+   "short": "Reported as not allowed outside designated places; sources disagree.",
+   "detail": "ADAC and ÖAMTC report free camping as banned, with strict checks in national parks and tourist regions. Some Hungarian guides say parking overnight without camping is tolerated in many places, others that sleeping in public parking can be penalised. No legal text was found.",
+   "fine": null,
+   "roads": {
+    "type": "vignette",
+    "url": "https://ematrica.nemzetiutdij.hu/"
+   },
+   "sources": [
+    {
+     "url": "https://www.adac.de/reise-freizeit/reiseplanung/reiseziele/ungarn/fahrzeug/",
+     "publisher": "ADAC",
+     "date": "14/09/2026",
+     "quote": "In Ungarn ist freies Campen grundsätzlich verboten. Insbesondere in Nationalparks und touristischen Regionen wird streng kontrolliert."
+    },
+    {
+     "url": "https://www.autopalyamatrica.hu/hirek/lakoautoval-magyarorszagon-hasznos-tudnivalok-a-nyari-utazas-elott",
+     "publisher": "autopalyamatrica.hu (vignette reseller)",
+     "date": "undated",
+     "quote": "Magyarországon lakóautóval csak kijelölt helyeken lehet éjszakázni."
+    },
+    {
+     "url": "https://interwrite.hu/ingyen-parkolni-lakoautoval/",
+     "publisher": "interwrite.hu",
+     "date": "04/07/2026",
+     "quote": "A lakóautó várakozás közterületen éjszakára sok helyen megengedett, amennyiben nem kempingezünk."
+    }
+   ],
+   "certainty": "low",
+   "conflict": "One Hungarian page says overnighting is only allowed in designated places, another says overnight waiting without camping is permitted in many places."
+  },
+  {
+   "cc": "IS",
+   "name": "Iceland",
+   "native": "Ísland",
+   "eu": false,
+   "status": "no",
+   "short": "Banned outside campsites or urban areas without the landowner's permission.",
+   "detail": "The Nature Conservation Act makes it illegal to overnight in camper vans outside organised campsites or urban areas without permission. Many protected areas ban overnight stays. Inside towns, check local rules.",
+   "fine": null,
+   "roads": {
+    "type": "some tolls",
+    "url": "https://www.veggjald.is/"
+   },
+   "sources": [
+    {
+     "url": "https://ust.is/english/visiting-iceland/travel-information/where-can-you-camp",
+     "publisher": "Environment Agency of Iceland",
+     "date": "undated",
+     "quote": "According to Act. no. 60/2013 on Nature Conservation it is illegal to spend the night in tent trailers, tent campers, caravans, camper vans or similar outside organised campsites or urban areas"
+    },
+    {
+     "url": "https://safetravel.is/camping",
+     "publisher": "SafeTravel (Icelandic search and rescue)",
+     "date": "undated",
+     "quote": "Camping in a tent or a motorhome/camper van is restricted to campsites or privately owned land with the landowner’s permission."
+    }
+   ],
+   "certainty": "high",
+   "conflict": "SafeTravel says campsites or private land only, while the Act as quoted by the Environment Agency also leaves out urban areas."
+  },
+  {
+   "cc": "IE",
+   "name": "Ireland",
+   "native": "Éire Ireland",
+   "eu": true,
+   "status": "local",
+   "short": "No clear right to overnight; council bylaws and signs often ban it.",
+   "detail": "Tourism Ireland advises that you cannot park up for the night without permission. County councils ban overnight camping or parking in some towns, car parks and beach areas. Use campsites or permitted spots.",
+   "fine": null,
+   "roads": {
+    "type": "some tolls",
+    "url": "https://www.tii.ie/roads-tolling/tolling-information/"
+   },
+   "sources": [
+    {
+     "url": "https://www.ireland.com/en-us/plan-your-trip/travel/guide-to-camper-van-holidays-in-ireland/",
+     "publisher": "Tourism Ireland",
+     "date": "01/10/2024",
+     "quote": "You cannot park up for the night in a camper van anywhere without permission."
+    },
+    {
+     "url": "https://www.wexfordcoco.ie/node/141880",
+     "publisher": "Wexford County Council",
+     "date": "undated",
+     "quote": "Bye-laws of Wexford County Council for the Prohibition of Overnight Camping on Roads and in Public Places in Courtown"
+    }
+   ],
+   "certainty": "low",
+   "conflict": "Tourism Ireland says permission is always needed, while vanlife sites say sleeping in a van on a public road is not itself illegal."
+  },
+  {
+   "cc": "IT",
+   "name": "Italy",
+   "native": "Italia",
+   "eu": true,
+   "status": "ok",
+   "short": "Sleeping in a legally parked campervan is fine if nothing extends outside.",
+   "detail": "A motorhome may park like any other vehicle. It is not camping if only the wheels touch the ground, nothing is discharged and it takes no more space than the vehicle. Comuni can restrict parking by local order, often on coasts and in tourist towns, so read the signs.",
+   "fine": null,
+   "roads": {
+    "type": "distance toll",
+    "url": "https://www.autostrade.it"
+   },
+   "sources": [
+    {
+     "url": "https://aci.gov.it/codice-della-strada/art-185/",
+     "publisher": "ACI (Automobile Club d'Italia), Codice della Strada art. 185",
+     "date": "undated",
+     "quote": "non costituisce campeggio, attendamento e simili se l’autoveicolo non poggia sul suolo salvo che con le ruote, non emette deflussi propri"
+    },
+    {
+     "url": "https://tg24.sky.it/motori/auto/2026/07/29/camper-sosta-libera-regole",
+     "publisher": "Sky TG24",
+     "date": "29/07/2026",
+     "quote": "Dormire in camper fuori da un campeggio non è vietato."
+    }
+   ],
+   "certainty": "high",
+   "conflict": "PiNCAMP (ADAC camping portal, 03/08/2026) says free standing is banned almost everywhere in Italy, which does not match the text of article 185."
+  },
+  {
+   "cc": "LV",
+   "name": "Latvia",
+   "native": "Latvija",
+   "eu": true,
+   "status": "ok",
+   "short": "Parking rules apply; chairs or canopy turn parking into camping.",
+   "detail": "Stopping and parking rules and signs apply. Once a canopy, chairs, table or grill are set up it counts as a camp, allowed only where permitted. Protected nature areas and the coastal dune zone have extra limits.",
+   "fine": null,
+   "roads": {
+    "type": "free",
+    "url": "https://www.lvvignette.eu/"
+   },
+   "sources": [
+    {
+     "url": "https://www.latvia.travel/en/campervan-travel",
+     "publisher": "Latvia Travel (national tourism board)",
+     "date": "undated",
+     "quote": "if a canopy is installed, or chairs, a table or a grill are set up, it is no longer regarded as simply parking a vehicle"
+    },
+    {
+     "url": "https://www.latvia.travel/en/campervan-travel",
+     "publisher": "Latvia Travel (national tourism board)",
+     "date": "undated",
+     "quote": "check where overnight stays are allowed, taking into account local government regulations"
+    }
+   ],
+   "certainty": "medium",
+   "conflict": null
+  },
+  {
+   "cc": "LI",
+   "name": "Liechtenstein",
+   "native": "Liechtenstein",
+   "eu": false,
+   "status": "local",
+   "short": "Depends on the municipality; campsites and pitches are recommended.",
+   "detail": "Long stays outside campsites are not banned across the board but municipalities may restrict them. Camping by car outside car parks is banned in nature reserves. Local signs apply.",
+   "fine": null,
+   "roads": {
+    "type": "free",
+    "url": "https://www.llv.li/de"
+   },
+   "sources": [
+    {
+     "url": "https://explorer-magazin.com/service/wildcampen-in-europa-gesetzeslage/",
+     "publisher": "explorer Magazin (statement by Liechtenstein Marketing)",
+     "date": "19/06/2023",
+     "quote": "Das langfristige Parken auf anderen Plätzen ist pauschal nicht grundsätzlich verboten, kann aber je nach Gemeinde eingeschränkt sein (abhängig von der Gemeinde)."
+    },
+    {
+     "url": "https://explorer-magazin.com/service/wildcampen-in-europa-gesetzeslage/",
+     "publisher": "explorer Magazin (statement by Liechtenstein Marketing)",
+     "date": "19/06/2023",
+     "quote": "Campen mit Auto ausserhalb von Parkplätzen ist im Naturschutzgebiet verboten, im Wald erlaubt"
+    }
+   ],
+   "certainty": "low",
+   "conflict": null
+  },
+  {
+   "cc": "LT",
+   "name": "Lithuania",
+   "native": "Lietuva",
+   "eu": true,
+   "status": "no",
+   "short": "Official tourism rule: overnight in a camper van only at campsites.",
+   "detail": "Lithuania Travel states that overnight stays in a tent or camper van are allowed only in designated campsites, not at rest stops or other recreation areas. Other sources report tolerance for legally parked vehicles.",
+   "fine": "Up to several hundred euros",
+   "roads": {
+    "type": "free",
+    "url": "https://vialietuva.lt/en/via-toll-en"
+   },
+   "sources": [
+    {
+     "url": "https://lithuania.travel/en/what-to-do/active-recreation/cycling-trips/camping-rules-and-recommendations",
+     "publisher": "Lithuania Travel",
+     "date": "undated",
+     "quote": "Staying overnight in a tent or camper van, however, is allowed only in designated campsites, but not at rest stops or other recreational areas."
+    },
+    {
+     "url": "https://reidasofficial.lt/patarimai-ir-rekomendacijos/keliu-eismo-taisykles-naujienos/ar-lietuvoje-galima-miegoti-automobilyje-taisykles-ir-realybe/",
+     "publisher": "Reidas",
+     "date": "30/08/2025",
+     "quote": "Trumpas atsakymas: taip, paprastai tai leidžiama"
+    }
+   ],
+   "certainty": "low",
+   "conflict": "Lithuania Travel limits camper van overnights to campsites (in a page about forests and camping), while a news site says sleeping in a legally parked vehicle is usually allowed."
+  },
+  {
+   "cc": "LU",
+   "name": "Luxembourg",
+   "native": "Lëtzebuerg",
+   "eu": true,
+   "status": "local",
+   "short": "Wild camping is banned; roadside overnight rules are unclear, check locally.",
+   "detail": "Wild camping is not permitted and fines have been issued for unauthorised parking of caravans and similar vehicles on roads and green areas. No clear official text on sleeping in a parked camper was found. Use campsites or camper pitches.",
+   "fine": "24 to 1,000 euros (forestry agents, illegal camping)",
+   "roads": {
+    "type": "free",
+    "url": "https://transports.public.lu/fr.html"
+   },
+   "sources": [
+    {
+     "url": "https://visitluxembourg.com/en/eat-sleep/camp-sites",
+     "publisher": "Visit Luxembourg",
+     "date": "undated",
+     "quote": "Whatever your destination, it is worth remembering that wild camping is not permitted in Luxembourg."
+    },
+    {
+     "url": "https://www.lessentiel.lu/fr/story/au-luxembourg-des-stationnements-de-camping-cars-pour-eviter-le-camping-sauvage-103648989",
+     "publisher": "L'essentiel (ministers' answer to a parliamentary question)",
+     "date": "13/10/2026",
+     "quote": "neuf amendes ont été rédigées pour stationnement non autorisé de caravanes ou véhicules similaires, sur la voie publique ou dans des zones vertes"
+    }
+   ],
+   "certainty": "low",
+   "conflict": "Commercial guides say sleeping in a normal parking space is tolerated, while other sources say overnighting outside designated places is banned."
+  },
+  {
+   "cc": "ME",
+   "name": "Montenegro",
+   "native": "Crna Gora",
+   "eu": false,
+   "status": "no",
+   "short": "Free camping is banned; campers parked overnight on public land get fined.",
+   "detail": "ADAC says free camping is generally forbidden, with checks in national parks, nature reserves, on beaches and in tourist areas. Private land needs the owner's consent. Tivat municipal police fined campers on public land in the 2026 season.",
+   "fine": "EUR 150 per order in Tivat (2026)",
+   "roads": {
+    "type": "some tolls",
+    "url": "https://monteput.me/"
+   },
+   "sources": [
+    {
+     "url": "https://www.adac.de/reise-freizeit/reiseplanung/reiseziele/montenegro/fahrzeug/",
+     "publisher": "ADAC",
+     "date": "25/02/2026",
+     "quote": "In Montenegro ist das Freie Campen grundsätzlich verboten, insbesondere in Nationalparks, Naturschutzgebieten, an Stränden und in touristischen Regionen wird kontrolliert."
+    },
+    {
+     "url": "https://www.portalanalitika.me/clanak/u-tivtu-kaznjeno-14-kampera-zbog-kampovanja-na-javnim-povrsinama",
+     "publisher": "Portal Analitika (citing RTCG)",
+     "date": "16/08/2026",
+     "quote": "Komunalna policija u Tivtu tokom ove sezone je izdala 14 prekršajnih naloga zbog kampovanja na javnim površinama u iznosu od po 150 eura."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": null
+  },
+  {
+   "cc": "NL",
+   "name": "Netherlands",
+   "native": "Nederland",
+   "eu": true,
+   "status": "local",
+   "short": "Set by municipality; sleeping on a public car park is generally not allowed.",
+   "detail": "Municipal bylaws decide. The ANWB says overnighting on a public car park is generally not allowed and can be fined, even in bays for large vehicles. Use official camper pitches.",
+   "fine": null,
+   "roads": {
+    "type": "some tolls",
+    "url": "https://www.rijksoverheid.nl/themas/verkeer-en-vervoer/wegen/tijdelijke-tolheffing-blankenburgverbinding-en-via15"
+   },
+   "sources": [
+    {
+     "url": "https://www.anwbcamping.nl/inspiratie/advies/tips-tricks/parkeerplaatsen-voor-caravans-en-campers-zo-parkeer-je-je-voertuig-correct",
+     "publisher": "ANWB",
+     "date": "29/07/2024",
+     "quote": "Overnachten met een camper of caravan op een openbare parkeerplaats is over het algemeen dus niet toegestaan."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": null
+  },
+  {
+   "cc": "MK",
+   "name": "North Macedonia",
+   "native": "Северна Македонија",
+   "eu": false,
+   "status": "no",
+   "short": "Motoring clubs report free camping as not allowed; use campsites.",
+   "detail": "ADAC states free camping is generally not allowed; on private land it is possible with the owner's consent. No national legal text on sleeping one night inside a parked campervan was found.",
+   "fine": null,
+   "roads": {
+    "type": "distance toll",
+    "url": "https://roads.org.mk/"
+   },
+   "sources": [
+    {
+     "url": "https://www.adac.de/reise-freizeit/reiseplanung/reiseziele/nordmazedonien/fahrzeug/",
+     "publisher": "ADAC",
+     "date": "25/02/2026",
+     "quote": "In Nordmazedonien ist das Freie Campen grundsätzlich nicht erlaubt. Mit dem Einverständnis des Eigentümers ist das Campen auf Privatgrund möglich."
+    },
+    {
+     "url": "https://www.promobil.de/tipps/wohnmobil-verkehrsvorschriften-europa/",
+     "publisher": "promobil",
+     "date": "29/02/2024",
+     "quote": "Griechenland, Island, Kroatien, Luxemburg, Nordmazedonien, Serbien, der Slowakei, Slowenien, Tschechien und Ungarn"
+    }
+   ],
+   "certainty": "low",
+   "conflict": null
+  },
+  {
+   "cc": "NO",
+   "name": "Norway",
+   "native": "Norge",
+   "eu": false,
+   "status": "ok",
+   "short": "Usually allowed where parking is allowed; rest areas about 24 hours.",
+   "detail": "If you may park, you may usually sleep in the vehicle, subject to signed time limits. Rest areas usually allow one day. Many large cities ban motorhome parking outside designated places. Do not drive off road.",
+   "fine": null,
+   "roads": {
+    "type": "some tolls",
+    "url": "https://www.autopass.no/en/"
+   },
+   "sources": [
+    {
+     "url": "https://www.naf.no/bilferie-og-reise/camping/hvor-du-kan-overnatte-med-bobil-og-test",
+     "publisher": "NAF",
+     "date": "06/10/2026",
+     "quote": "Dersom det er lov å parkere bobilen, så vil det i utgangspunktet også være lov å overnatte i bilen"
+    },
+    {
+     "url": "https://www.naf.no/bilferie-og-reise/camping/hvor-du-kan-overnatte-med-bobil-og-test",
+     "publisher": "NAF",
+     "date": "06/10/2026",
+     "quote": "men det er vanligvis en tidsbegrensning på ett døgn på overnattinger."
+    }
+   ],
+   "certainty": "high",
+   "conflict": null
+  },
+  {
+   "cc": "PL",
+   "name": "Poland",
+   "native": "Polska",
+   "eu": true,
+   "status": "ok",
+   "short": "No law bans sleeping in a parked vehicle; signs and site rules apply.",
+   "detail": "Traffic law governs where you may stop and park, not sleeping inside. The infrastructure ministry said in 06/2026 that no new rules on overnighting are planned. Car parks with their own rules, private land, forests and protected areas can forbid it.",
+   "fine": null,
+   "roads": {
+    "type": "some tolls",
+    "url": "https://etoll.gov.pl/"
+   },
+   "sources": [
+    {
+     "url": "https://motoryzacja.interia.pl/porady/przepisy-drogowe/news-czy-mozna-spac-w-aucie-oto-co-mowia-przepisy,nId,23506147",
+     "publisher": "Interia Motoryzacja",
+     "date": "27/06/2026",
+     "quote": "W polskim prawie nie istnieje przepis, który wprost zakazywałby spania w samochodzie."
+    },
+    {
+     "url": "https://api.sejm.gov.pl/sejm/term10/interpellations/attachment/ATTDV4HP9/i17011-o1.pdf",
+     "publisher": "Ministry of Infrastructure, reply to interpellation 17011",
+     "date": "12/06/2026",
+     "quote": "obecnie w resorcie infrastruktury nie są prowadzone ani planowane prace legislacyjne w przedmiotowym zakresie."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": "TCS says free camping is generally banned in Poland, though one night outside towns and villages is mostly tolerated."
+  },
+  {
+   "cc": "PT",
+   "name": "Portugal",
+   "native": "Portugal",
+   "eu": true,
+   "status": "ok",
+   "short": "Allowed up to 48 hours per municipality; banned on protected land and coast.",
+   "detail": "Without a municipal rule, approved motorhomes may overnight 48 hours in one municipality. Natura 2000, protected areas and coastal plan zones: only in authorised places. No camping in public space. The law covers approved motorhomes, so a self-converted van may not count.",
+   "fine": "EUR 60 to 300; EUR 120 to 600 in Natura 2000, protected or coastal areas",
+   "roads": {
+    "type": "distance toll",
+    "url": "https://www.pttolls.com/"
+   },
+   "sources": [
+    {
+     "url": "https://www.madeira.gov.pt//Portals/27/Documentos/Legislacao/2021_08_24_Lei_66_2021_ModificaoRegimedeEstacionamentoPernoitaeAparcamentodeAutocaravanasalterandooCodigodaEstrada.pdf",
+     "publisher": "Diario da Republica, Lei 66/2021 (copy on madeira.gov.pt)",
+     "date": "24/08/2021",
+     "quote": "por um período máximo de 48 horas no mesmo município, salvo nos locais expressamente autorizados"
+    },
+    {
+     "url": "https://www.madeira.gov.pt//Portals/27/Documentos/Legislacao/2021_08_24_Lei_66_2021_ModificaoRegimedeEstacionamentoPernoitaeAparcamentodeAutocaravanasalterandooCodigodaEstrada.pdf",
+     "publisher": "Diario da Republica, Lei 66/2021 (copy on madeira.gov.pt)",
+     "date": "24/08/2021",
+     "quote": "são proibidos a pernoita e o aparcamento de autocaravanas ou similares em áreas da Rede Natura 2000, áreas protegidas"
+    }
+   ],
+   "certainty": "high",
+   "conflict": "The TCS overview (undated) still describes a ban on staying in a camper overnight outside campsites and municipal pitches, which predates Lei 66/2021."
+  },
+  {
+   "cc": "RO",
+   "name": "Romania",
+   "native": "România",
+   "eu": true,
+   "status": "ok",
+   "short": "Generally allowed unless a sign forbids it; not in nature reserves.",
+   "detail": "ADAC says free camping is usually allowed unless signs expressly forbid it, and private land needs the owner's consent. TCS names nature protection areas as the exception and advises official campsites for safety.",
+   "fine": null,
+   "roads": {
+    "type": "vignette",
+    "url": "https://www.erovinieta.ro/"
+   },
+   "sources": [
+    {
+     "url": "https://www.adac.de/reise-freizeit/reiseplanung/reiseziele/rumaenien/fahrzeug/",
+     "publisher": "ADAC",
+     "date": "14/09/2026",
+     "quote": "In Rumänien ist das Freie Campen in der Regel erlaubt, sofern es nicht ausdrücklich per Beschilderung verboten ist."
+    },
+    {
+     "url": "https://www.tcs.ch/de/camping-reisen/camping-insider/ratgeber/reisevorbereitung/wild-campen-in-europa.php",
+     "publisher": "TCS",
+     "date": "undated",
+     "quote": "Wild campen ist erlaubt. Ausnahme: Naturschutzgebiete."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": null
+  },
+  {
+   "cc": "GB-SCT",
+   "name": "Scotland",
+   "native": "Scotland Alba",
+   "eu": false,
+   "status": "ok",
+   "short": "Formal roadside lay-bys may be used overnight if all stays inside.",
+   "detail": "Sleeping in a formal roadside lay-by is accepted with nothing outside; signs and traffic orders apply. Woodland car parks and pull-offs need the landowner's permission. The access code gives vehicles no right to stay.",
+   "fine": null,
+   "roads": {
+    "type": "free",
+    "url": "https://www.traffic.gov.scot/"
+   },
+   "sources": [
+    {
+     "url": "https://cairngorms.co.uk/visiting/plan-your-visit/campervans-and-motorhomes",
+     "publisher": "Cairngorms National Park Authority",
+     "date": "undated",
+     "quote": "Formal roadside laybys may be used for overnight parking, but camping is not permitted."
+    },
+    {
+     "url": "https://cairngorms.co.uk/visiting/plan-your-visit/campervans-and-motorhomes",
+     "publisher": "Cairngorms National Park Authority",
+     "date": "undated",
+     "quote": "It does not give a legal right to park in a vehicle or occupy it overnight."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": "TCS says wild camping in a van or motorhome is not allowed in Scotland, while the park authority accepts overnight parking in formal lay-bys."
+  },
+  {
+   "cc": "RS",
+   "name": "Serbia",
+   "native": "Србија",
+   "eu": false,
+   "status": "no",
+   "short": "Motoring clubs report free camping as banned; use campsites.",
+   "detail": "ADAC states free camping is generally forbidden; on private land you need the owner's permission. No national legal text on sleeping one night inside a parked campervan was found.",
+   "fine": null,
+   "roads": {
+    "type": "distance toll",
+    "url": "https://www.putevi-srbije.rs/"
+   },
+   "sources": [
+    {
+     "url": "https://www.adac.de/reise-freizeit/reiseplanung/reiseziele/serbien/fahrzeug/",
+     "publisher": "ADAC",
+     "date": "14/09/2026",
+     "quote": "In Serbien ist das Freie Campen grundsätzlich verboten. Beim Campen auf Privatgrundstücken ist die Erlaubnis des Eigentümers einzuholen."
+    },
+    {
+     "url": "https://www.promobil.de/tipps/wohnmobil-verkehrsvorschriften-europa/",
+     "publisher": "promobil",
+     "date": "29/02/2024",
+     "quote": "Griechenland, Island, Kroatien, Luxemburg, Nordmazedonien, Serbien, der Slowakei, Slowenien, Tschechien und Ungarn"
+    }
+   ],
+   "certainty": "low",
+   "conflict": null
+  },
+  {
+   "cc": "SK",
+   "name": "Slovakia",
+   "native": "Slovensko",
+   "eu": true,
+   "status": "no",
+   "short": "Clubs report it as banned; a quiet night in a car park is often tolerated.",
+   "detail": "ADAC and ÖAMTC report free camping as strictly banned outside marked places. Camping bans are firm in national parks and forests. Local guides say sleeping inside a legally parked vehicle outside protected areas is usually tolerated, but no official statement was found.",
+   "fine": null,
+   "roads": {
+    "type": "vignette",
+    "url": "https://eznamka.sk/sk/"
+   },
+   "sources": [
+    {
+     "url": "https://www.adac.de/reise-freizeit/reiseplanung/reiseziele/slowakei/fahrzeug/",
+     "publisher": "ADAC",
+     "date": "22/05/2026",
+     "quote": "In der Slowakei ist das Freie Campen grundsätzlich verboten."
+    },
+    {
+     "url": "https://camperway.sk/blog/kde-prespat-s-obytnym-autom",
+     "publisher": "CamperWay (classifieds site guide)",
+     "date": "03/08/2026",
+     "quote": "Krátke prespanie v aute mimo chránené oblasti býva v praxi tolerované."
+    }
+   ],
+   "certainty": "low",
+   "conflict": "Club overviews report a ban, while Slovak and Czech guides say sleeping in a legally parked vehicle with nothing outside is not camping or is tolerated."
+  },
+  {
+   "cc": "SI",
+   "name": "Slovenia",
+   "native": "Slovenija",
+   "eu": true,
+   "status": "local",
+   "short": "Municipalities decide; many ban it, above all in the Julian Alps.",
+   "detail": "National law punishes overnighting in unsuitable public places when it disturbs someone and lets municipalities set their own rules for vehicles. Bled, Bohinj, Kranjska Gora and Triglav National Park are strict. Use marked motorhome stops and check local signs.",
+   "fine": "EUR 100 to 500 under national law; EUR 500 per person in Julian Alps municipalities",
+   "roads": {
+    "type": "vignette",
+    "url": "https://evinjeta.dars.si"
+   },
+   "sources": [
+    {
+     "url": "https://www.tax-fin-lex.si/home/novica/35902",
+     "publisher": "STA news agency via Tax-Fin-Lex",
+     "date": "22/04/2026",
+     "quote": "Občine na območju Julijskih Alp pred začetkom glavne turistične sezone sprejemajo odloke, s katerimi zvišujejo globe za nedovoljeno kampiranje na 500 evrov na osebo."
+    },
+    {
+     "url": "https://n1info.si/novice/slovenija/ali-je-v-sloveniji-dovoljeno-prenociti-v-vozilu/",
+     "publisher": "N1 Slovenija (quoting the police)",
+     "date": "14/12/2025",
+     "quote": "Ni prekršek parkiranje avtodoma na urejenem parkirnem prostoru, če gre za začasno ustavitev med potovanjem in ne kampiranje"
+    }
+   ],
+   "certainty": "medium",
+   "conflict": "Police say a temporary stop in a parking space is not an offence, while some guides say overnighting outside campsites and marked stops is not allowed."
+  },
+  {
+   "cc": "ES",
+   "name": "Spain",
+   "native": "España",
+   "eu": true,
+   "status": "ok",
+   "short": "Sleeping inside a correctly parked campervan is parking, not camping.",
+   "detail": "DGT: occupants inside are irrelevant if the vehicle is correctly parked and nothing spills beyond its outline (awnings, levelling devices, stabilisers). Town halls may limit parking time or ban camping by ordinance, and regional tourism rules also apply, so check signs.",
+   "fine": null,
+   "roads": {
+    "type": "some tolls",
+    "url": "https://www.autopistas.com"
+   },
+   "sources": [
+    {
+     "url": "https://www.dgt.es/export/sites/web-DGT/.galleries/downloads/muevete-con-seguridad/normas-de-trafico/NOR-normativa-general/report_Instruccion-PROT-2026_04-Autocaravanas.pdf",
+     "publisher": "DGT, Instruccion PROT 2026/04",
+     "date": "11/03/2026",
+     "quote": "la presencia de ocupantes en el interior del vehículo es del todo irrelevante a efectos de considerar un vehículo como correctamente estacionado."
+    },
+    {
+     "url": "https://www.dgt.es/comunicacion/notas-de-prensa/20260316-trafico-actualiza-instruccion-autocaravanas/index.html",
+     "publisher": "DGT",
+     "date": "16/03/2026",
+     "quote": "las autocaravanas pueden efectuar las maniobras de parada y estacionamiento en las mismas condiciones y con las mismas limitaciones que cualquier otro vehículo"
+    }
+   ],
+   "certainty": "high",
+   "conflict": null
+  },
+  {
+   "cc": "SE",
+   "name": "Sweden",
+   "native": "Sverige",
+   "eu": true,
+   "status": "ok",
+   "short": "Allowed where parking is legal; rest areas usually 24 hours on weekdays.",
+   "detail": "The right of public access does not cover vehicles: no parking in terrain, forests, beaches or grass. Rest areas usually allow 24 hours on weekdays, longer over weekends unless signed. Municipalities may add rules.",
+   "fine": null,
+   "roads": {
+    "type": "some tolls",
+    "url": "https://www.transportstyrelsen.se/en/ro/"
+   },
+   "sources": [
+    {
+     "url": "https://www.naturvardsverket.se/amnesomraden/allemansratten/sa-gor-vi-allemansratt/husvagn-husbil-och-taktalt-i-naturen/",
+     "publisher": "Naturvårdsverket",
+     "date": "19/06/2025",
+     "quote": "Om du övernattar på en rastplats får du i regel stå där i högst 24 timmar på vardagar."
+    },
+    {
+     "url": "https://www.naturvardsverket.se/amnesomraden/allemansratten/sa-gor-vi-allemansratt/husvagn-husbil-och-taktalt-i-naturen/",
+     "publisher": "Naturvårdsverket",
+     "date": "19/06/2025",
+     "quote": "Det finns inga generella regler om hur länge du får parkera längs en väg som inte räknas som terräng."
+    }
+   ],
+   "certainty": "high",
+   "conflict": null
+  },
+  {
+   "cc": "CH",
+   "name": "Switzerland",
+   "native": "Schweiz Suisse Svizzera Svizra",
+   "eu": false,
+   "status": "local",
+   "short": "Set by canton and municipality; check the spot before sleeping there.",
+   "detail": "There is no national ban, but cantons and municipalities set the rules. TCS names Aargau and Obwalden as allowing one night (Aargau on a public car park) and calls it generally not allowed elsewhere. Protected areas are off limits.",
+   "fine": null,
+   "roads": {
+    "type": "vignette",
+    "url": "https://via.admin.ch/shop"
+   },
+   "sources": [
+    {
+     "url": "https://www.tcs.ch/de/camping-reisen/camping-insider/ratgeber/reisevorbereitung/wild-campen-in-der-schweiz.php",
+     "publisher": "TCS",
+     "date": "undated",
+     "quote": "In der Schweiz ist wild campen nicht generell verboten, aber es gibt sehr viele Einschränkungen."
+    },
+    {
+     "url": "https://www.tcs.ch/de/camping-reisen/camping-insider/ratgeber/reisevorbereitung/wild-campen-in-der-schweiz.php",
+     "publisher": "TCS",
+     "date": "undated",
+     "quote": "In allen anderen Kantonen ist wild campen grundsätzlich nicht erlaubt."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": "TCS says most cantons do not allow it, while also saying that for a single night in public places the municipality or landowner rules apply."
+  },
+  {
+   "cc": "TR",
+   "name": "Turkey",
+   "native": "Türkiye",
+   "eu": false,
+   "status": "local",
+   "short": "No clear national rule; many districts ban overnight caravan stays.",
+   "detail": "ADAC says free camping is not expressly allowed and is banned in many regions, especially national parks, protected areas and beaches. Some municipalities, for example Marmaris, forbid caravan stays in public car parks and on the shore. Check local rules.",
+   "fine": null,
+   "roads": {
+    "type": "distance toll",
+    "url": "https://hgs.pttavm.com/"
+   },
+   "sources": [
+    {
+     "url": "https://www.adac.de/reise-freizeit/reiseplanung/reiseziele/tuerkei/fahrzeug/",
+     "publisher": "ADAC",
+     "date": "14/09/2026",
+     "quote": "In der Türkei ist das Freie Campen nicht ausdrücklich erlaubt und wird in vielen Regionen verboten, besonders in Nationalparks, Schutzgebieten und an Stränden."
+    },
+    {
+     "url": "https://www.cumhuriyet.com.tr/turkiye/marmaris-te-belirlenen-kamp-alanlari-disinda-karavanla-konaklama-yasaklandi-2511287",
+     "publisher": "Cumhuriyet (ANKA)",
+     "date": "11/06/2026",
+     "quote": "Belirlenen resmi kamp alanları dışında sahil, park, meydan, plaj ve kamu otoparklarında karavanla konaklama yapılması yasaklandı."
+    }
+   ],
+   "certainty": "medium",
+   "conflict": null
+  }
+ ]
+}

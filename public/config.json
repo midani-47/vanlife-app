@@ -1,0 +1,12 @@
+{
+  "operatorName": "",
+  "operatorPlace": "",
+  "contactEmail": "",
+  "repository": "https://github.com/midani-47/vanlife-app",
+  "services": {
+    "map": "https://tiles.openfreemap.org",
+    "search": "https://photon.komoot.io",
+    "weather": "https://api.open-meteo.com",
+    "routing": "https://valhalla1.openstreetmap.de"
+  }
+}

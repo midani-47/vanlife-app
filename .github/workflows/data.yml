@@ -1,0 +1,36 @@
+# Collects the places from OpenStreetMap once a week and publishes them with the site.
+name: Place data
+
+on:
+  schedule:
+    - cron: '23 2 * * 2' # Tuesday night
+  workflow_dispatch:
+
+permissions:
+  contents: write # stores the data as a release file
+  actions: write # starts the publishing, keeps the schedule alive
+
+concurrency:
+  group: place-data
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240 # the free database server may ask for long pauses
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the counts of the last build, to notice a sudden loss
+        run: gh release download data --pattern meta.json --dir previous || echo "No earlier build"
+      - name: Collect
+        run: python3 pipeline/build_spots.py --out data --previous previous/meta.json --cache .cache
+      - name: Store
+        run: |
+          tar -czf data.tar.gz -C data .
+          gh release view data > /dev/null 2>&1 || gh release create data --title "Place data" --notes "Places from OpenStreetMap, collected every week. (c) OpenStreetMap contributors, ODbL 1.0."
+          gh release upload data data.tar.gz data/meta.json --clobber
+      - name: Publish
+        run: gh workflow run deploy.yml --ref main
+      - name: Keep the schedule alive # GitHub stops schedules in quiet repositories after 60 days
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/data.yml/enable"

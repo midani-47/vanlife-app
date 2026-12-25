@@ -1,0 +1,22 @@
+{
+  "name": "Vanlife",
+  "short_name": "Vanlife",
+  "description": "Where can I sleep tonight, and how long can I stay?",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "en",
+  "categories": ["travel", "navigation"],
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "./icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Trip", "url": "./#/trip" },
+    { "name": "Checklists and van", "url": "./#/van" }
+  ]
+}
