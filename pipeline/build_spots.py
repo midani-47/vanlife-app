@@ -480,7 +480,9 @@ def drop_twins(records: list[list], metres: float = 160) -> list[list]:
     """Remove places that were mapped twice, once as a point and once as an area.
 
     Two records are twins if they have the same kind and name (or no name at
-    all) and lie within `metres` of each other. The one that says more stays.
+    all) and lie within `metres` of each other. The one that says more stays. If
+    both say the same, the id decides and not the order in which they came:
+    links and saved places point to it.
     """
     def richness(r: list) -> int:
         return bin(r[4]).count('1') + bin(r[5]).count('1') + (len(r[7]) if len(r) > 7 and r[7] else 0) + (3 if r[6] else 0)
@@ -488,7 +490,7 @@ def drop_twins(records: list[list], metres: float = 160) -> list[list]:
     cell = metres / 111_320
     grid: dict[tuple[int, int], list[list]] = defaultdict(list)
     kept: list[list] = []
-    for record in sorted(records, key=richness, reverse=True):
+    for record in sorted(records, key=lambda r: (-richness(r), r[1])):
         lat, lon = record[2] / 1e5, record[3] / 1e5
         squeeze = max(0.05, math.cos(math.radians(lat)))
         gy, gx = int(lat // cell), int(lon * squeeze // cell)

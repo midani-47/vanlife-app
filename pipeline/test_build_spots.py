@@ -109,6 +109,10 @@ class Places(unittest.TestCase):
         far = [b.STOPOVER, 'w3', 4701000, 1300000, 0, 0, 0, 0]
         self.assertEqual(sorted(r[1] for r in b.drop_twins([poor, rich, other_name, far])), ['w1', 'w2', 'w3'])
 
+    def test_equal_twins_do_not_depend_on_the_order(self):
+        a, c = ([b.PARKING, oid, 4700000, lon, 0, 0, 'P', 0] for oid, lon in (('w1', 1300000), ('w2', 1300050)))
+        self.assertEqual([[r[1] for r in b.drop_twins(order)] for order in ([a, c], [c, a])], [['w1'], ['w1']])
+
     def test_twins_across_a_grid_line(self):
         a = [b.DUMP, 'n1', 4700000, -1, 0, 0, 0]
         c = [b.DUMP, 'n2', 4700000, 1, 0, 0, 0]
