@@ -56,7 +56,7 @@ npm run dev
 
 The update runs by itself every Tuesday. Two things need a person now and then:
 
-- **Collect everything again every few months.** A change file names the corners of an area or a road, but not where they are, unless they were changed on the same day. About eight places a day are left out for that reason, height limits among them. A full collection finds them. It has to run on your own computer and takes a quarter of an hour, or much longer if the free database makes it wait:
+- **Collect everything again every few months.** A change file names the corners of an area or a road, but not where they are, unless they were changed on the same day. About eight places a day are left out for that reason, height limits among them. A full collection finds them. It has to run on your own computer and takes between a quarter of an hour and two hours, depending on how long the free database makes it wait:
 
   ```sh
   npm run data           # collects everything, then adds the changes of the last days
