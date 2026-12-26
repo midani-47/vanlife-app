@@ -3,8 +3,9 @@ import { LineIndex, distanceKm, lineBounds, tileOf, type Bounds, type LatLon, ty
 import type { Leg } from './route'
 import { DATA_ZOOM, fact, limitsIn, servicesIn, spotsIn, type Limit, type Service, type SleepKind, type Spot } from './spots'
 import { TOILET_USE, GREY_SHARE } from './stay'
-import { sunTimes } from './sun'
+import { sunPosition, sunTimes } from './sun'
 import { fit, tooLow, type Levels, type Van } from './van'
+import { atClock, offsetAt, zoneOf } from './zones'
 
 export type Stop = LatLon & {
   key: string
@@ -35,23 +36,37 @@ const DAY = 24 * HOUR
 /** A quarter of an hour of rest for every two hours of driving. */
 export const withBreaks = (hours: number) => hours * 1.125
 
-export type Moment = { arrive: number | null; leave: number | null; sunset: number | null; afterDark: boolean }
+export type Moment = {
+  arrive: number | null
+  leave: number | null
+  /** The sunset before a night arrival, otherwise the one of that day. */
+  sunset: number | null
+  afterDark: boolean
+  /** Whose clock counts at this stop, and how many hours it is ahead of the last one. */
+  zone?: string
+  shift: number
+}
 
-const NOWHEN: Moment = { arrive: null, leave: null, sunset: null, afterDark: false }
+const NOWHEN: Moment = { arrive: null, leave: null, sunset: null, afterDark: false, shift: 0 }
+/** Height of the sun, in degrees, below which you need a torch: about half an hour after sunset. */
+const DARK = -5
+/** Who arrives before five in the morning still sleeps "that" night. */
+const NIGHT_ENDS = 5 * HOUR
 
+/** When you arrive and leave. "Set off at 10:00" means ten o'clock local time at every stop. */
 export function timeline(trip: Trip, legs: (Leg | undefined)[]): Moment[] {
+  const [year, month, date] = trip.start.split('-').map(Number)
   const [h, m] = trip.depart.split(':').map(Number)
-  const first = new Date(trip.start + 'T00:00:00')
-  if (Number.isNaN(first.getTime())) return trip.stops.map(() => NOWHEN)
-  const morning = (day: number) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + day, h, m).getTime()
-  const dayOf = (t: number) => {
-    const d = new Date(t)
-    return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - first.getTime()) / DAY)
-  }
-  let leave: number | null = morning(trip.stops[0]?.nights ?? 0)
-  const out: Moment[] = [{ ...NOWHEN, leave }]
+  const first = Date.UTC(year, month - 1, date) / DAY
+  if (Number.isNaN(first)) return trip.stops.map(() => NOWHEN)
+  const zones = trip.stops.map(zoneOf)
+  const morning = (day: number, zone?: string) => atClock(day * DAY + h * HOUR + m * 60_000, zone)
+  const dayOf = (t: number, zone?: string) => Math.floor((t + offsetAt(t, zone)) / DAY)
+  let leave: number | null = morning(first + (trip.stops[0]?.nights ?? 0), zones[0])
+  const out: Moment[] = [{ ...NOWHEN, leave, zone: zones[0] }]
   for (let i = 1; i < trip.stops.length; i++) {
     const leg = legs[i - 1]
+    const zone = zones[i]
     if (!leg || leave === null) {
       leave = null
       out.push(NOWHEN)
@@ -59,11 +74,14 @@ export function timeline(trip: Trip, legs: (Leg | undefined)[]): Moment[] {
     }
     const arrive: number = leave + withBreaks(leg.hours) * HOUR
     const stop = trip.stops[i]
-    const { set, alwaysUp } = sunTimes(arrive, stop)
-    leave = stop.nights ? morning(dayOf(arrive) + stop.nights) : arrive + HOUR
+    const sun = sunTimes(arrive, stop)
+    const early = sun.rise !== null && arrive < sun.rise
+    leave = stop.nights ? morning(dayOf(arrive - NIGHT_ENDS, zone) + stop.nights, zone) : arrive + HOUR
     out.push({
-      arrive, leave, sunset: set,
-      afterDark: stop.nights > 0 && !alwaysUp && (set === null || arrive > set + HOUR / 2),
+      arrive, leave, zone,
+      sunset: early ? sunTimes(arrive - DAY / 2, stop).set : sun.set,
+      afterDark: stop.nights > 0 && sunPosition(arrive, stop).altitude < DARK,
+      shift: (offsetAt(arrive, zone) - offsetAt(arrive, zones[i - 1])) / HOUR,
     })
   }
   return out

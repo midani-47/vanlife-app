@@ -9,7 +9,8 @@ const van = vanFrom('l3h2')
 const stop = (name: string, nights: number, x: Partial<Stop> = {}): Stop => ({ key: name, name, nights, lat: 47, lon: 13, ...x })
 const leg = (km: number, hours: number): Leg => ({ key: '', km, hours, line: [[13, 47], [14, 47]], toll: false, ferry: false })
 const trip = (...stops: Stop[]): Trip => ({ id: 't', name: 'Test', start: '2026-07-10', depart: '10:00', stops, avoidTolls: false, avoidMotorways: false, maxHours: 4 })
-const at = (day: number, hour: number, minute = 0) => new Date(2026, 6, day, hour, minute).getTime()
+/** A moment in July on the clock of Austria, where the stops are. */
+const at = (day: number, hour: number, minute = 0) => Date.UTC(2026, 6, day, hour - 2, minute)
 
 describe('timeline', () => {
   it('adds breaks to the drive and nights to the date', () => {
@@ -31,6 +32,25 @@ describe('timeline', () => {
     expect(t[1].afterDark).toBe(true)
     expect(timeline(trip(stop('Home', 0), stop('Lake', 1)), [leg(100, 2)])[1].afterDark).toBe(false)
   })
+  it('knows that it is still dark after midnight, and that this night counts', () => {
+    const [, t] = timeline({ ...trip(stop('Home', 0), stop('Lake', 1)), depart: '18:00' }, [leg(700, 7)])
+    expect(t.arrive).toBe(at(11, 1, 52) + 30_000) // seven hours of driving and the breaks
+    expect(t.afterDark).toBe(true)
+    expect(t.sunset! < t.arrive! && t.sunset! > at(10, 20)).toBe(true)
+    expect(t.leave).toBe(at(11, 18))
+  })
+  it('uses the clock of the place, not the one of this computer', () => {
+    const athens = stop('Athens', 1, { lat: 37.98, lon: 23.73 })
+    const [home, there, back] = timeline(trip(stop('Home', 0), athens, stop('Home', 0)), [leg(1700, 8), leg(1700, 8)])
+    expect(home).toMatchObject({ leave: at(10, 10), shift: 0 })
+    expect(there).toMatchObject({ arrive: at(10, 19), leave: at(11, 9), shift: 1, zone: 'Europe/Athens' }) // ten o'clock in Greece
+    expect(back.shift).toBe(-1)
+  })
+  it('does not talk about sunset where the sun stays away', () => {
+    const north = [stop('Home', 0, { lat: 69.6, lon: 18.9 }), stop('Fjord', 1, { lat: 69.6, lon: 19.5 })]
+    expect(timeline({ ...trip(...north), start: '2026-12-20', depart: '18:00' }, [leg(50, 1)])[1]).toMatchObject({ sunset: null, afterDark: true })
+    expect(timeline({ ...trip(...north), start: '2026-06-20', depart: '22:00' }, [leg(50, 1)])[1]).toMatchObject({ sunset: null, afterDark: false })
+  })
   it('stays honest when a route or the date is missing', () => {
     const t = timeline(trip(stop('Home', 0), stop('Lake', 1), stop('Sea', 1)), [undefined, leg(100, 1)])
     expect(t.map((m) => m.arrive)).toEqual([null, null, null])
@@ -38,8 +58,7 @@ describe('timeline', () => {
   })
   it('survives the change to winter time', () => {
     const t = timeline({ ...trip(stop('Home', 0), stop('Lake', 2), stop('Sea', 1)), start: '2026-10-24' }, [leg(100, 2), leg(100, 2)])
-    expect(new Date(t[1].leave!).getHours()).toBe(10)
-    expect(new Date(t[1].leave!).getDate()).toBe(26)
+    expect(new Date(t[1].leave!).toISOString()).toBe('2026-10-26T09:00:00.000Z') // ten o'clock, now one hour ahead of UTC instead of two
   })
 })
 

@@ -112,12 +112,15 @@ function StopCard({ stop, index, last, when }: { stop: Stop; index: number; last
         <TownSign>{stop.name}</TownSign>
       </button>
       <p className="stop-when">
-        {when.arrive !== null && <>Arrive {day(when.arrive)}, {clock(when.arrive)}. </>}
-        {index === 0 && when.leave !== null && <>Leave {day(when.leave)}, {clock(when.leave)}. </>}
+        {when.arrive !== null && <>Arrive {day(when.arrive, when.zone)}, {clock(when.arrive, when.zone)}{when.shift !== 0 && ` local time (${plural(Math.abs(when.shift), 'hour')} ${when.shift > 0 ? 'ahead' : 'back'})`}. </>}
+        {index === 0 && when.leave !== null && <>Leave {day(when.leave, when.zone)}, {clock(when.leave, when.zone)}. </>}
         {stop.nights > 0 ? plural(stop.nights, 'night') : index === 0 ? '' : 'Just passing through'}
       </p>
-      {when.afterDark && when.sunset && (
-        <p className="warn-line"><Moon size={17} aria-hidden="true" /> You arrive after dark, sunset is at {clock(when.sunset)}. Leave earlier, or pick a place that is easy to find.</p>
+      {when.afterDark && (
+        <p className="warn-line">
+          <Moon size={17} aria-hidden="true" />{' '}
+          {when.sunset ? `You arrive after dark, sunset is at ${clock(when.sunset, when.zone)}. Leave earlier, or pick a place that is easy to find.` : 'You arrive in the dark, because the sun does not rise there on that day. Pick a place that is easy to find.'}
+        </p>
       )}
       {open && (
         <div className="stop-tools">

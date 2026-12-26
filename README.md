@@ -13,7 +13,7 @@ A free web app for people who travel in a campervan or motorhome. No account, no
 - **Map.** About 35,000 motorhome stopovers and 146,000 campsites worldwide, plus rest areas, water, dump stations, toilets, showers, laundries and LPG. Places that are too low, too short or too weak for your van are left out, and bridges it does not fit under are marked.
 - **How long can I stay?** For every place the app plays your van forward hour by hour with the local forecast: the sun charges the battery, the fridge and the heater drain it, the water moves from one tank into the other. It names the day on which the first thing runs out, and what helps.
 - **Tonight.** Temperature, rain, gusts and where the sun comes up, with a warning before frost, storm or mud.
-- **Trip.** Routes for the height of your van, the arrival time against the sunset, places to break long drives, tolls and vignettes of the countries on the way, fuel cost, and where to empty and fill the tanks. Trips are shared as a link or saved as GPX.
+- **Trip.** Routes for the height of your van, arrivals in local time compared with the sunset, places to break long drives, tolls and vignettes of the countries on the way, fuel cost, and where to empty and fill the tanks. Trips are shared as a link or saved as GPX.
 - **Rules.** Sleeping in a van outside campsites in 37 European countries, each with its sources and the sentence that decides. Thin sources are marked.
 - **Van.** Battery, solar, water, heating and weight of your own van, a cable and fuse calculator, and checklists.
 - **Journal.** Nights, words and photos. A photo that knows where it was taken fills in the place.
