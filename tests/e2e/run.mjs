@@ -33,7 +33,10 @@ async function phone(more = {}) {
   context.setDefaultTimeout(12_000)
   const page = await context.newPage()
   page.on('pageerror', (e) => problems.push(`${e.message} ${(e.stack ?? '').split('\n')[1] ?? ''}`))
-  page.on('console', (m) => m.type() === 'error' && !quiet && problems.push(m.text()))
+  page.on('console', (m) => {
+    // Safari does not know this setting for the keyboard of phones, and says so.
+    if (m.type() === 'error' && !quiet && !m.text().includes('interactive-widget')) problems.push(m.text())
+  })
   await page.goto(world.address)
   return page
 }
