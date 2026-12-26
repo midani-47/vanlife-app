@@ -2,7 +2,7 @@
 import { ArrowDown, ArrowUp, Download, ExternalLink, Fuel, Moon, Plus, Share2, Trash2, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { countriesAlong, country, ROAD_WORDS, STATUS_WORDS } from '../lib/countries'
-import { count, clock, day, duration, km, plural } from '../lib/format'
+import { count, clock, day, duration, km, plural, reason } from '../lib/format'
 import { lineBounds } from '../lib/geo'
 import { legKey, routeAll, type Leg } from '../lib/route'
 import { googleTrip, newId, pack, saveFile, toGpx, tripFromShare, tripToShare, unpack } from '../lib/share'
@@ -45,7 +45,7 @@ function useRoutes(trip: Trip | null) {
         rememberLegs(found.legs)
       } catch (e) {
         if (stop.signal.aborted) return
-        setError(navigator.onLine ? (e instanceof TypeError ? 'The route service did not answer. Try again in a minute.' : (e as Error).message) : 'New routes need a connection.')
+        setError(navigator.onLine ? (e instanceof TypeError ? 'The route service did not answer. Try again in a minute.' : reason(e)) : 'New routes need a connection.')
       }
     }, 700)
     return () => {

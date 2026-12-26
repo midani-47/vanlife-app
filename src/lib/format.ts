@@ -52,6 +52,9 @@ export const count = (n: number) => n.toLocaleString('en-GB')
 export const plural = (n: number, one: string, many = one + 's') => `${count(n)} ${n === 1 ? one : many}`
 export const size = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0)} MB`)
 
+/** What to tell people about an error. Browsers sometimes hand over an empty one. */
+export const reason = (e: unknown) => (e instanceof Error && e.message) || 'Something went wrong.'
+
 /** "2026-12-25" -> "25/12/2026" */
 export const dateWord = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/')
 /** 202403 -> "March 2024" */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clock, dateWord, day, days, degrees, duration, km, monthWord, partOfDay, plural, size } from '../../src/lib/format'
+import { clock, dateWord, day, days, degrees, duration, km, monthWord, partOfDay, plural, reason, size } from '../../src/lib/format'
 import { niceTicks } from '../../src/ui/charts'
 import { repair } from '../../src/state/store'
 
@@ -13,6 +13,7 @@ describe('words for numbers', () => {
   it('degrees with a real minus', () => expect(degrees(-3.4)).toBe('\u22123\u00a0°C'))
   it('sizes and counts', () => expect([size(900), size(2_400_000), size(24_000_000), plural(1, 'place'), plural(1200, 'place')]).toEqual(['1 KB', '2.4 MB', '24 MB', '1 place', '1,200 places']))
   it('dates', () => expect([dateWord('2026-12-25'), monthWord(202403)]).toEqual(['25/12/2026', 'March 2024']))
+  it('errors, also empty ones', () => expect([new Error('No room.'), new Error(''), null].map(reason)).toEqual(['No room.', 'Something went wrong.', 'Something went wrong.']))
 })
 
 describe('words for times', () => {

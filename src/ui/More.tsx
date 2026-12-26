@@ -2,7 +2,7 @@
 import { Download, FolderInput, Smartphone, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { config } from '../config'
-import { count, dateWord, plural, size } from '../lib/format'
+import { count, dateWord, plural, reason, size } from '../lib/format'
 import { fitBounds } from '../map/map'
 import { getPhoto, putPhoto, toDataUrl } from '../lib/photos'
 import { DETAIL_WORDS, hasData, planArea, removeArea, saveArea } from '../lib/offline'
@@ -61,7 +61,7 @@ function Offline() {
       saved.set((s) => ({ areas: [{ id: newId(), name: town || 'Area', bounds, maxZoom: plan.maxZoom, saved: Date.now(), ...done }, ...s.areas] }))
       toast('Saved. This area now works without a connection.')
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setError((e as Error).message)
+      if (!stop.current.signal.aborted) setError(reason(e))
     }
     setProgress(null)
   }
@@ -122,8 +122,8 @@ async function exportAll() {
 }
 
 async function importAll(file: File) {
-  const data = JSON.parse(await file.text()) as Partial<BackupFile>
-  if (data.app !== 'vanlife' || !data.saved) throw new Error('not ours')
+  const data = await file.text().then((text) => JSON.parse(text) as Partial<BackupFile>).catch(() => null)
+  if (data?.app !== 'vanlife' || !data.saved) throw new Error('This is not a file saved by this app.')
   for (const [id, url] of Object.entries(data.photos ?? {}))
     if (/^[a-z0-9]{4,12}$/.test(id) && url.startsWith('data:image/')) await putPhoto(id, await (await fetch(url)).blob())
   const { areas } = saved.get()
@@ -136,7 +136,7 @@ function Backup() {
     <Section title="Move to another device, or keep a copy">
       <p>Your van, trips, saved places and journal exist only in this browser. Save them to a file now and then, and open that file on the other device.</p>
       <div className="actions">
-        <button type="button" className="button quiet" disabled={busy} onClick={async () => { setBusy(true); await exportAll(); setBusy(false) }}><Download size={18} aria-hidden="true" /> Save to a file</button>
+        <button type="button" className="button quiet" disabled={busy} onClick={async () => { setBusy(true); await exportAll().catch((e) => toast(reason(e))); setBusy(false) }}><Download size={18} aria-hidden="true" /> Save to a file</button>
         <label className="button quiet file">
           <FolderInput size={18} aria-hidden="true" /> Open a file
           <input
@@ -145,7 +145,7 @@ function Backup() {
               const file = e.target.files?.[0]
               e.target.value = ''
               if (!file || !confirm('This replaces the van, trips, places and journal on this device. Continue?')) return
-              await importAll(file).then(() => toast('Everything is back.'), () => toast('This is not a file saved by this app.'))
+              await importAll(file).then(() => toast('Everything is back.'), (e) => toast(reason(e)))
             }}
           />
         </label>

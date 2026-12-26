@@ -1,6 +1,7 @@
 /** Small controls that every screen uses. */
 import { ArrowLeft, ChevronDown, LoaderCircle } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { reason } from '../lib/format'
 import { back } from '../state/nav'
 
 export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
@@ -175,7 +176,7 @@ export function useLoad<T>(key: string | null, load: () => Promise<T>): { data: 
     let current = true
     load().then(
       (data) => current && setState({ key, data, error: '' }),
-      (e: unknown) => current && setState({ key, data: null, error: e instanceof Error ? e.message : 'Something went wrong.' }),
+      (e: unknown) => current && setState({ key, data: null, error: reason(e) }),
     )
     return () => {
       current = false

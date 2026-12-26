@@ -1,27 +1,31 @@
 /**
- * Clicks through the built app in a real Chrome, the way a person would.
+ * Clicks through the built app the way a person would.
  *
- *   npm run build && npm run test:e2e
+ *   npm run build
+ *   npm run test:e2e                      in the installed Chrome
+ *   npx playwright-core install webkit
+ *   npm run test:e2e -- webkit            in the engine of Safari; the same works with firefox
  *
  * If a step fails, a picture of the screen is kept in test-results/.
  */
 import assert from 'node:assert/strict'
 import { mkdir, readFile, rm } from 'node:fs/promises'
-import { chromium } from 'playwright-core'
+import * as engines from 'playwright-core'
 import { HOME, startWorld } from './world.mjs'
 
+const engine = process.argv[2] ?? 'chromium'
 const world = await startWorld()
 await rm('test-results', { recursive: true, force: true })
-const chrome = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] })
+const browser = await engines[engine].launch(engine === 'chromium' ? { channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] } : {})
 
 const problems = [] // errors that the pages report themselves
 let quiet = false // while the server is off, failed requests are expected
 
 /** A phone with its own memory. */
 async function phone(more = {}) {
-  const context = await chrome.newContext({
-    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/Vienna', serviceWorkers: 'block',
-    geolocation: { latitude: HOME.lat, longitude: HOME.lon }, permissions: ['geolocation', 'clipboard-read', 'clipboard-write'], ...more,
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 }, isMobile: engine !== 'firefox', hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/Vienna', serviceWorkers: 'block',
+    geolocation: { latitude: HOME.lat, longitude: HOME.lon }, permissions: engine === 'chromium' ? ['geolocation', 'clipboard-write'] : ['geolocation'], ...more,
   })
   // Two addresses are not taken from config.json while the app runs: the relief, and the early call to the map server.
   await context.route('https://s3.amazonaws.com/**', (r) => r.fulfill({ status: 204 }))
@@ -121,10 +125,15 @@ await step('the GPX file has the stops and the line', p, async () => {
   assert.ok(gpx.match(/<trkpt /g)?.length >= 2)
 })
 await step('a trip can be sent as a link', p, async () => {
-  await p.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }))
+  await p.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })
+    // Safari does not let a test read the clipboard, so the page itself notes what it copies.
+    const write = navigator.clipboard.writeText.bind(navigator.clipboard)
+    navigator.clipboard.writeText = (text) => { window.copied = text; return write(text) }
+  })
   await press(p, 'Send to someone')
   await see(p, 'Link copied')
-  const address = await p.evaluate(() => navigator.clipboard.readText())
+  const address = await p.evaluate(() => window.copied)
   const friend = await phone()
   await friend.goto(address)
   await see(friend, 'Somebody shared this trip with you')
@@ -262,7 +271,7 @@ await step('it opens without a connection', o, async () => {
   await open(o, '#/rules/AT')
   await see(o, 'Österreich')
 })
-await chrome.close()
+await browser.close()
 
 console.log(steps.join('\n'))
 if (problems.length) console.log('\nErrors reported by the pages:\n  ' + [...new Set(problems)].join('\n  '))

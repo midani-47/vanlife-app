@@ -72,9 +72,12 @@ npm test            # calculations, texts, countries, trip planning
 npm run test:data   # the Python programs for the places
 npm run build
 npm run test:e2e    # clicks through the built app in Google Chrome, with small stand-ins for all outside services
+
+npx playwright-core install webkit
+npm run test:e2e -- webkit   # the same clicks in the engine of Safari
 ```
 
-GitHub runs all four on every push. The main branch is published only if they pass.
+GitHub runs all of them on every push. The main branch is published only if they pass.
 
 ## Publish your own copy
 

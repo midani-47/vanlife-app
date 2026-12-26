@@ -29,6 +29,11 @@ jobs:
       - run: npm run test:data
       - run: npm run build
       - run: npm run test:e2e # in the Chrome that is installed on the runner
+      - name: The same clicks in the engine of Safari, for iPhones
+        if: github.event_name != 'workflow_dispatch' # not when only the place data is new
+        run: |
+          npx playwright-core install --with-deps webkit
+          npm run test:e2e -- webkit
 
   publish:
     needs: test

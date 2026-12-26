@@ -8,18 +8,36 @@ import { newId } from './share'
 const store = createStore('vanlife-photos', 'photos')
 const LONGEST = 1600
 
-/** Draws the picture again, at most `longest` pixels long. The new file has no hidden notes about place and time any more. */
+/**
+ * Draws the picture again, at most `longest` pixels long. The new file has no
+ * hidden notes about place and time any more.
+ *
+ * An image element opens it: that turns portrait photos upright and needs no
+ * full-size copy in memory, which would be 98 MB for a photo of 24 megapixels.
+ */
 export async function smaller(file: Blob, longest: number): Promise<{ blob: Blob; width: number; height: number }> {
-  const picture = await createImageBitmap(file)
-  const scale = Math.min(1, longest / Math.max(picture.width, picture.height))
+  const url = URL.createObjectURL(file)
   const canvas = document.createElement('canvas')
-  canvas.width = Math.round(picture.width * scale)
-  canvas.height = Math.round(picture.height * scale)
-  canvas.getContext('2d')!.drawImage(picture, 0, 0, canvas.width, canvas.height)
-  picture.close()
-  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.82))
-  if (!blob) throw new Error('The photo could not be drawn.')
-  return { blob, width: canvas.width, height: canvas.height }
+  try {
+    const picture = new Image()
+    await new Promise((done, fail) => {
+      picture.onload = done
+      picture.onerror = () => fail(new Error('The photo could not be opened.'))
+      picture.src = url
+    })
+    const scale = Math.min(1, longest / Math.max(picture.naturalWidth, picture.naturalHeight))
+    canvas.width = Math.round(picture.naturalWidth * scale)
+    canvas.height = Math.round(picture.naturalHeight * scale)
+    const pen = canvas.getContext('2d')!
+    pen.imageSmoothingQuality = 'high'
+    pen.drawImage(picture, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.82))
+    if (!blob) throw new Error('The photo could not be drawn.')
+    return { blob, width: canvas.width, height: canvas.height }
+  } finally {
+    URL.revokeObjectURL(url)
+    canvas.width = canvas.height = 0 // iPhones keep the memory of a canvas for a while, and twenty photos add up
+  }
 }
 
 export async function addPhoto(file: File): Promise<{ photo: Photo; facts: PhotoFacts }> {
@@ -28,12 +46,27 @@ export async function addPhoto(file: File): Promise<{ photo: Photo; facts: Photo
     throw new Error(`This browser cannot open ${file.name}. Save it as JPEG first.`)
   })
   const photo = { id: newId(), width, height }
-  await set(photo.id, blob, store)
+  await putPhoto(photo.id, blob)
   return { photo, facts }
 }
 
-export const getPhoto = (id: string) => get<Blob>(id, store)
-export const putPhoto = (id: string, blob: Blob) => set(id, blob, store)
+/** A photo in the database: its bytes, because a private window of Safari refuses to keep files. */
+interface Kept {
+  type: string
+  bytes: ArrayBuffer
+}
+
+export async function putPhoto(id: string, blob: Blob) {
+  const kept: Kept = { type: blob.type, bytes: await blob.arrayBuffer() }
+  await set(id, kept, store).catch(() => {
+    throw new Error('The browser did not keep the photo. The storage of this device may be full.')
+  })
+}
+export async function getPhoto(id: string): Promise<Blob | undefined> {
+  const kept = await get<Kept | Blob>(id, store)
+  if (!kept || kept instanceof Blob) return kept // the first version of the app kept the file itself
+  return new Blob([kept.bytes], { type: kept.type })
+}
 export const removePhoto = (id: string) => del(id, store)
 
 export function usePhoto(id: string | undefined): string | null {

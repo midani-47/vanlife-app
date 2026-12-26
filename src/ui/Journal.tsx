@@ -2,7 +2,7 @@
 import { ImagePlus, MapPin, Moon, Plus, Send, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { countryAt, countryName } from '../lib/countries'
-import { dateWord, plural } from '../lib/format'
+import { dateWord, plural, reason } from '../lib/format'
 import type { LatLon } from '../lib/geo'
 import { addPhoto, removePhoto, usePhoto } from '../lib/photos'
 import { townOf, type Place } from '../lib/search'
@@ -49,7 +49,7 @@ function EntryPage({ entry: e }: { entry: Entry }) {
         if (facts.place && !now.place) await setPlace(e.id, facts.place)
         if (facts.taken && !now.photos.length && now.date === today()) change(e.id, { date: facts.taken.slice(0, 10) })
       } catch (error) {
-        toast((error as Error).message)
+        toast(reason(error))
       }
     }
     setBusy(false)
