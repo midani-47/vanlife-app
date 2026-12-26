@@ -1,4 +1,4 @@
-# Collects the places from OpenStreetMap once a week and publishes them with the site.
+# Once a week: reads what changed in OpenStreetMap, stores the new place data and publishes the site.
 name: Place data
 
 on:
@@ -7,30 +7,26 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # stores the data as a release file
-  actions: write # starts the publishing, keeps the schedule alive
+  contents: write # stores the data as files of a release
+  actions: write # starts the publishing
 
 concurrency:
   group: place-data
 
 jobs:
-  collect:
+  update:
     runs-on: ubuntu-latest
-    timeout-minutes: 240 # the free database server may ask for long pauses
+    timeout-minutes: 90 # about a minute for every missing day, and at most 60 days in one go
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
-      - name: Get the counts of the last build, to notice a sudden loss
-        run: gh release download data --pattern meta.json --dir previous || echo "No earlier build"
-      - name: Collect
-        run: python3 pipeline/build_spots.py --out data --previous previous/meta.json --cache .cache
-      - name: Store
+      - name: Get the data of the last time # a new copy of this repository starts with the data of the original
         run: |
-          tar -czf data.tar.gz -C data .
-          gh release view data > /dev/null 2>&1 || gh release create data --title "Place data" --notes "Places from OpenStreetMap, collected every week. (c) OpenStreetMap contributors, ODbL 1.0."
-          gh release upload data data.tar.gz data/meta.json --clobber
-      - name: Publish
-        run: gh workflow run deploy.yml --ref main
-      - name: Keep the schedule alive # GitHub stops schedules in quiet repositories after 60 days
-        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/data.yml/enable"
+          mkdir data
+          gh release download data --pattern data.tar.gz || gh release download data --pattern data.tar.gz --repo midani-47/vanlife-app
+          tar -xzf data.tar.gz -C data
+      - name: Read what changed since then
+        run: python3 pipeline/update_spots.py --data data
+      - name: Store and publish
+        run: python3 pipeline/publish.py --data data

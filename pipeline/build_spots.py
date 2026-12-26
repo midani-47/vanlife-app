@@ -19,6 +19,9 @@ Only the Python standard library is used. Run it with:
 
     python3 pipeline/build_spots.py --out public/data
 
+It takes about a quarter of an hour, mostly waiting for the free server. Between two
+runs update_spots.py keeps the data up to date.
+
 Data: (c) OpenStreetMap contributors, Open Database License (ODbL).
 """
 from __future__ import annotations
@@ -42,7 +45,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ENDPOINT = 'https://qlever.dev/api/osm-planet'
-USER_AGENT = 'osm-weekly-extract/1.0 (small open source map, runs once a week)'
+USER_AGENT = 'osm-extract/1.1 (small open source map, runs once a week at most)'
 ZOOM = 7
 FORMAT_VERSION = 1
 
@@ -64,39 +67,59 @@ def key(name: str) -> str:
 # What we collect
 # --------------------------------------------------------------------------
 
+# A rule names the tags a place must have, and the values that count. A place
+# belongs to a kind if it follows one of its rules. build_spots.py turns them into
+# questions for the database, update_spots.py compares them with changed places.
+Rule = dict[str, tuple[str, ...]]
+ALLOWED = ('yes', 'designated', 'official', 'permissive')
+
 # Places to sleep. The number is the code stored in the tiles; never reuse one.
 STOPOVER, CAMPSITE, PARKING, REST_AREA, SERVICES = 0, 1, 2, 3, 4
 
-SLEEP = {
-    STOPOVER: ('stopover', f'?x {key("tourism")} "caravan_site" .'),
-    CAMPSITE: ('campsite', f'?x {key("tourism")} "camp_site" .'),
-    PARKING: ('parking', (
-        f'?x {key("amenity")} "parking" . '
-        f'{{ VALUES ?ok {{ "yes" "designated" "official" "permissive" }} ?x {key("motorhome")} ?ok }} '
-        f'UNION {{ VALUES ?ok {{ "yes" "designated" "official" "permissive" }} ?x {key("caravans")} ?ok }} '
-        f'UNION {{ VALUES ?ok {{ "yes" "designated" "official" "permissive" }} ?x {key("caravan")} ?ok }}')),
-    REST_AREA: ('rest_area', f'?x {key("highway")} "rest_area" .'),
-    SERVICES: ('services', f'?x {key("highway")} "services" .'),
+SLEEP: dict[int, tuple[str, list[Rule]]] = {
+    STOPOVER: ('stopover', [{'tourism': ('caravan_site',)}]),
+    CAMPSITE: ('campsite', [{'tourism': ('camp_site',)}]),
+    PARKING: ('parking', [{'amenity': ('parking',), who: ALLOWED} for who in ('motorhome', 'caravans', 'caravan')]),
+    REST_AREA: ('rest_area', [{'highway': ('rest_area',)}]),
+    SERVICES: ('services', [{'highway': ('services',)}]),
 }
 
 # Things you need along the way.
 WATER, DUMP, TOILETS, SHOWER, LAUNDRY, LPG, REPAIR, BOTTLES = 10, 11, 12, 13, 14, 15, 16, 17
 
-SERVICE = {
+SERVICE: dict[int, tuple[str, list[Rule]]] = {
     WATER: ('water', [
-        f'?x {key("amenity")} "drinking_water" .',
-        f'?x {key("amenity")} "water_point" .',
-        f'?x {key("man_made")} "water_tap" .',
-        f'?x {key("natural")} "spring" . ?x {key("drinking_water")} "yes" .',
+        {'amenity': ('drinking_water',)},
+        {'amenity': ('water_point',)},
+        {'man_made': ('water_tap',)},
+        {'natural': ('spring',), 'drinking_water': ('yes',)},
     ]),
-    DUMP: ('dump', [f'?x {key("amenity")} "sanitary_dump_station" .']),
-    TOILETS: ('toilets', [f'?x {key("amenity")} "toilets" .']),
-    SHOWER: ('shower', [f'?x {key("amenity")} "shower" .']),
-    LAUNDRY: ('laundry', [f'?x {key("shop")} "laundry" .']),
-    LPG: ('lpg', [f'?x {key("fuel:lpg")} "yes" .']),
-    REPAIR: ('repair', [f'?x {key("shop")} "caravan" .', f'?x {key("craft")} "caravan" .']),
-    BOTTLES: ('bottles', [f'?x {key("shop")} "gas" .']),
+    DUMP: ('dump', [{'amenity': ('sanitary_dump_station',)}]),
+    TOILETS: ('toilets', [{'amenity': ('toilets',)}]),
+    SHOWER: ('shower', [{'amenity': ('shower',)}]),
+    LAUNDRY: ('laundry', [{'shop': ('laundry',)}]),
+    LPG: ('lpg', [{'fuel:lpg': ('yes',)}]),
+    REPAIR: ('repair', [{'shop': ('caravan',)}, {'craft': ('caravan',)}]),
+    BOTTLES: ('bottles', [{'shop': ('gas',)}]),
 }
+LABELS = {kind: label for kind, (label, _) in {**SLEEP, **SERVICE}.items()}
+
+
+def follows(rule: Rule, tags: dict[str, str]) -> bool:
+    return all(tags.get(name) in values for name, values in rule.items())
+
+
+def pattern(rule: Rule) -> str:
+    """A rule in the language of the database."""
+    parts = []
+    for name, values in rule.items():
+        if len(values) == 1:
+            parts.append(f'?x {key(name)} "{values[0]}" .')
+        else:
+            quoted = ' '.join(f'"{v}"' for v in values)
+            parts.append(f'VALUES ?ok {{ {quoted} }} ?x {key(name)} ?ok .')
+    return ' '.join(parts)
+
 
 SLEEP_KEYS = [
     'name', 'fee', 'charge', 'opening_hours', 'seasonal', 'website', 'contact:website', 'url',
@@ -124,6 +147,7 @@ DRIVABLE = {
     'secondary_link', 'tertiary', 'tertiary_link', 'unclassified', 'residential', 'living_street',
     'service', 'road', 'track',
 }
+BARS = ('height_restrictor', 'gate', 'lift_gate', 'swing_gate')
 MAX_LIMIT_M = 3.8  # higher limits do not matter to anything this app is for
 
 
@@ -205,6 +229,10 @@ class QLever:
 
     def data_date(self) -> str:
         """The date up to which the server knows OpenStreetMap, or '' if unknown."""
+        # The server follows OpenStreetMap all the time, but its label only names the day it was started.
+        newest = self.rows(f'SELECT (MAX(?t) AS ?newest) WHERE {{ {pattern(SLEEP[CAMPSITE][1][0])} ?x meta:timestamp ?t }}', 'newest edit')
+        if newest and newest[0][0]:
+            return newest[0][0][:10]
         try:
             request = urllib.request.Request(self.endpoint + '?cmd=stats', headers={'User-Agent': USER_AGENT})
             with urllib.request.urlopen(request, timeout=60) as response:
@@ -413,6 +441,41 @@ def service_record(kind: int, oid: str, lat: float, lon: float, tags: dict[str, 
     return [kind, oid, round(lat * 1e5), round(lon * 1e5), yes, no, name or 0]
 
 
+def records_of(oid: str, lat: float, lon: float, tags: dict[str, str], edited: str) -> list[list]:
+    """Everything a place is to somebody in a van; a rest area with a shower can be two things."""
+    found = [sleep_record(kind, oid, lat, lon, tags, edited)
+             for kind, (_, rules) in SLEEP.items() if any(follows(r, tags) for r in rules)]
+    for kind, (_, rules) in SERVICE.items():
+        rule = next((r for r in rules if follows(r, tags)), None)
+        if rule:
+            found.append(service_record(kind, oid, lat, lon, tags | potable(kind, rule)))
+    return [r for r in found if r]
+
+
+def potable(kind: int, rule: Rule) -> dict[str, str]:
+    """amenity=drinking_water and water_point are drinkable by definition, a tap or a spring is not."""
+    return {'_potable': '1'} if kind == WATER and 'amenity' in rule else {}
+
+
+def limit_of(tags: dict[str, str]) -> tuple[int, int] | None:
+    """A height limit as centimetres and kind (0 road, 1 tunnel, 2 bar or gate), or None if no van ever meets it."""
+    metres = parse_metres(tags.get('maxheight', ''))
+    if not metres or not 1.2 <= metres <= MAX_LIMIT_M:
+        return None
+    if tags.get('highway') in DRIVABLE:
+        if tags.get('access') in ('private', 'no') or tags.get('service') in ('parking_aisle', 'driveway', 'drive-through'):
+            return None
+        return round(metres * 100), 1 if tags.get('tunnel') not in (None, 'no') else 0
+    return (round(metres * 100), 2) if tags.get('barrier') in BARS else None
+
+
+def twins_within(kind: int) -> int:
+    """How close, in metres, two entries have to be to count as the same place."""
+    if kind in SLEEP:
+        return 160
+    return 12 if kind in (WATER, TOILETS, SHOWER) else 60  # taps and toilets stand close together for a reason
+
+
 def drop_twins(records: list[list], metres: float = 160) -> list[list]:
     """Remove places that were mapped twice, once as a point and once as an area.
 
@@ -483,39 +546,23 @@ def fetch_places(server: QLever, where: str, keys: list[str], label: str, with_d
     return points, tags, dates
 
 
-def collect_sleep(server: QLever) -> list[list]:
+def collect_places(server: QLever, kinds: dict[int, tuple[str, list[Rule]]], keys: list[str], with_dates: bool) -> list[list]:
     records = []
-    for kind, (label, where) in SLEEP.items():
-        points, tags, dates = fetch_places(server, where, SLEEP_KEYS, label, True)
-        batch = []
-        for oid, point in points.items():
-            if point:
-                record = sleep_record(kind, oid, *point, tags.get(oid, {}), dates.get(oid, ''))
-                if record:
-                    batch.append(record)
-        records += drop_twins(batch)
-    return records
-
-
-def collect_services(server: QLever) -> list[list]:
-    records = []
-    for kind, (label, wheres) in SERVICE.items():
+    for kind, (label, rules) in kinds.items():
         seen: set[str] = set()
         batch = []
-        for index, where in enumerate(wheres):
-            points, tags, _ = fetch_places(server, where, SERVICE_KEYS, label, False)
+        for rule in rules:
+            points, tags, dates = fetch_places(server, pattern(rule), keys, label, with_dates)
             for oid, point in points.items():
                 if point and oid not in seen:
                     seen.add(oid)
-                    own = dict(tags.get(oid, {}))
-                    # The first two water queries are for places that are drinkable by definition.
-                    if kind == WATER and index < 2:
-                        own['_potable'] = '1'
-                    record = service_record(kind, oid, *point, own)
+                    if kind in SLEEP:
+                        record = sleep_record(kind, oid, *point, tags.get(oid, {}), dates.get(oid, ''))
+                    else:
+                        record = service_record(kind, oid, *point, tags.get(oid, {}) | potable(kind, rule))
                     if record:
                         batch.append(record)
-        # Water taps and toilets stand close together for a reason: only merge real twins.
-        records += drop_twins(batch, 12 if kind in (WATER, TOILETS, SHOWER) else 60)
+        records += drop_twins(batch, twins_within(kind))
     return records
 
 
@@ -527,15 +574,14 @@ def collect_limits(server: QLever) -> list[list]:
     """
     spelled = server.rows(f'SELECT ?h (COUNT(?x) AS ?n) WHERE {{ ?x {key("maxheight")} ?h }} GROUP BY ?h', 'height spellings')
     low = [h for h, _ in spelled if (m := parse_metres(h)) and 1.2 <= m <= MAX_LIMIT_M]
+    bars = ' '.join(f'"{b}"' for b in BARS)
     records, seen = [], set()
 
-    def add(x: str, h: str, wkt: str, kind: int):
-        oid, ends, metres = short_id(x), parse_ends(wkt), parse_metres(h)
-        if ends and metres and oid not in seen:
+    def add(x: str, wkt: str, tags: dict[str, str]):
+        oid, ends, limit = short_id(x), parse_ends(wkt), limit_of({k: v for k, v in tags.items() if v})
+        if ends and limit and oid not in seen:
             seen.add(oid)
-            (lat1, lon1), (lat2, lon2) = ends
-            records.append([round(metres * 100), round(lat1 * 1e5), round(lon1 * 1e5),
-                            round(lat2 * 1e5), round(lon2 * 1e5), kind, oid])
+            records.append(limit_record(oid, *ends, *limit))
 
     for start in range(0, len(low), 250):
         values = ' '.join('"' + h.replace('\\', '\\\\').replace('"', '\\"') + '"' for h in low[start:start + 250])
@@ -544,15 +590,17 @@ def collect_limits(server: QLever) -> list[list]:
               ?x geo:hasGeometry/geo:asWKT ?w .
               OPTIONAL {{ ?x {key("service")} ?s }} OPTIONAL {{ ?x {key("access")} ?a }} OPTIONAL {{ ?x {key("tunnel")} ?t }} }}''',
                 'low roads'):
-            if hw not in DRIVABLE or access in ('private', 'no') or service in ('parking_aisle', 'driveway', 'drive-through'):
-                continue
-            add(x, h, wkt, 1 if tunnel and tunnel != 'no' else 0)
+            add(x, wkt, {'maxheight': h, 'highway': hw, 'service': service, 'access': access, 'tunnel': tunnel})
         for x, h, wkt in server.rows(f'''SELECT DISTINCT ?x ?h ?w WHERE {{
               VALUES ?h {{ {values} }} ?x {key("maxheight")} ?h .
-              VALUES ?b {{ "height_restrictor" "gate" "lift_gate" "swing_gate" }} ?x {key("barrier")} ?b .
+              VALUES ?b {{ {bars} }} ?x {key("barrier")} ?b .
               ?x geo:hasGeometry/geo:asWKT ?w }}''', 'height bars'):
-            add(x, h, wkt, 2)
+            add(x, wkt, {'maxheight': h, 'barrier': BARS[0]})
     return records
+
+
+def limit_record(oid: str, start: tuple[float, float], end: tuple[float, float], height: int, kind: int) -> list:
+    return [height, *(round(x * 1e5) for x in (*start, *end)), kind, oid]
 
 
 # --------------------------------------------------------------------------
@@ -596,20 +644,25 @@ def compare(counts: dict[str, int], previous: dict[str, int], tolerance: float =
 
 
 def build(out: Path, previous: Path | None, server: QLever) -> dict:
+    date = server.data_date()  # asked first: collecting takes a while, and the world goes on editing
     print('Places to sleep')
-    sleep = collect_sleep(server)
+    sleep = collect_places(server, SLEEP, SLEEP_KEYS, True)
     print('Things you need')
-    services = collect_services(server)
+    services = collect_places(server, SERVICE, SERVICE_KEYS, False)
     print('Height limits')
     limits = collect_limits(server)
+    before = json.loads(previous.read_text(encoding='utf-8')).get('counts', {}) if previous and previous.exists() else {}
+    return write_all(out, sleep, services, limits, {'osm_date': date, 'full': date}, before)
 
-    labels = {**{k: v[0] for k, v in SLEEP.items()}, **{k: v[0] for k, v in SERVICE.items()}}
-    counts = dict(sorted(Counter(labels[r[0]] for r in sleep + services).items()))
+
+def write_all(out: Path, sleep: list[list], services: list[list], limits: list[list], dates: dict[str, str],
+              before: dict[str, int], tolerance: float = 0.2) -> dict:
+    """All files of the app. The old ones stay if a category lost suspiciously many places."""
+    counts = dict(sorted(Counter(LABELS[r[0]] for r in sleep + services).items()))
     counts['limits'] = len(limits)
-    if previous and previous.exists():
-        shrunk = compare(counts, json.loads(previous.read_text(encoding='utf-8')).get('counts', {}))
-        if shrunk:
-            raise SystemExit('Refusing to publish, these categories shrank by more than 20 %:\n  ' + '\n  '.join(shrunk))
+    shrunk = compare(counts, before, tolerance)
+    if shrunk:
+        raise SystemExit(f'Refusing to publish, these categories shrank by more than {tolerance:.0%}:\n  ' + '\n  '.join(shrunk))
 
     temporary = out.with_name(out.name + '.new')
     shutil.rmtree(temporary, ignore_errors=True)
@@ -623,7 +676,7 @@ def build(out: Path, previous: Path | None, server: QLever) -> dict:
     meta = {
         'format': FORMAT_VERSION, 'zoom': ZOOM,
         'built': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
-        'osm_date': server.data_date(),
+        **dates,  # osm_date: everything before this day is in; full: the day of the last full collection
         'counts': counts,
         'sleep_bits': SLEEP_BITS, 'service_bits': SERVICE_BITS,
         'licence': 'OpenStreetMap contributors, ODbL 1.0',

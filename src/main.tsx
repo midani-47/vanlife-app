@@ -26,19 +26,23 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   await Promise.race([firstMap, new Promise((done) => setTimeout(done, 20_000))])
   // Some private windows refuse this; then the app simply needs a connection.
   const registration = await navigator.serviceWorker.register('./sw.js').catch(() => undefined)
-  const offer = (worker: ServiceWorker | null) => {
-    if (!worker || !navigator.serviceWorker.controller) return
-    worker.addEventListener('statechange', () => {
-      if (worker.state === 'installed')
-        toast('A new version is ready.', { label: 'Use it', run: () => worker.postMessage('use-now') })
+  const offer = (worker: ServiceWorker) => toast('A new version is ready.', { label: 'Use it', run: () => worker.postMessage('use-now') })
+  if (registration?.waiting) offer(registration.waiting) // found on the last visit, but not used yet
+  registration?.addEventListener('updatefound', () => {
+    const worker = registration.installing
+    if (!navigator.serviceWorker.controller) return // the first visit, there is no old version
+    worker?.addEventListener('statechange', () => {
+      if (worker.state === 'installed') offer(worker)
     })
-  }
-  registration?.addEventListener('updatefound', () => offer(registration.installing))
+  })
+  // The first worker takes over quietly. Every later one brings a new version, so the page starts again.
+  let hadOne = Boolean(navigator.serviceWorker.controller)
   let reloading = false
-  const hadOne = Boolean(navigator.serviceWorker.controller)
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadOne || reloading) return
-    reloading = true
-    location.reload()
+    if (hadOne && !reloading) {
+      reloading = true
+      location.reload()
+    }
+    hadOne = true
   })
 }

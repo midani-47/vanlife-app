@@ -25,7 +25,7 @@ A free web app for people who travel in a campervan or motorhome. No account, no
 
 The app is a static website. There is no server of its own: everything you enter stays in your browser, and shared trips travel inside the link.
 
-A small Python program collects the places from OpenStreetMap once a week, cuts the world into almost 6,000 small files and publishes them next to the app. A phone loads only the squares it looks at.
+Two small Python programs look after the places. The first collects all of them from OpenStreetMap and cuts the world into almost 6,000 small files. The second runs on GitHub every week, reads what has changed in OpenStreetMap since the last time and publishes the result next to the app. A phone loads only the squares it looks at.
 
 | Free service | Used for | What to keep in mind |
 | --- | --- | --- |
@@ -33,7 +33,8 @@ A small Python program collects the places from OpenStreetMap once a week, cuts 
 | [Photon](https://photon.komoot.io) | search | no guaranteed availability |
 | [Open-Meteo](https://open-meteo.com) | forecast | free for non-commercial use |
 | [Valhalla by FOSSGIS](https://valhalla1.openstreetmap.de) | routes | one request per second, reachable contact address on the website |
-| [QLever](https://qlever.dev) | weekly data collection | limited query time per hour, the program waits when asked |
+| [OpenStreetMap change files](https://planet.openstreetmap.org/replication/day/) | weekly update of the places | one file a day, 80 to 150 MB, read on the machines of GitHub |
+| [QLever](https://qlever.dev) | collecting all places | limited query time per hour, the program waits when asked; does not answer the machines of GitHub |
 
 All addresses are in [`public/config.json`](public/config.json), so a service can be replaced without touching the code.
 
@@ -44,20 +45,31 @@ You need Node.js 22 or newer and Python 3.10 or newer.
 ```sh
 npm install
 
-# the place data of the last weekly build (about 25 MB)
+# the place data of the last weekly update (about 25 MB)
 mkdir -p public/data
 curl -L https://github.com/midani-47/vanlife-app/releases/download/data/data.tar.gz | tar -xz -C public/data
 
 npm run dev
 ```
 
-`npm run data` collects the places again from OpenStreetMap instead. That takes much longer, because the free database limits the query time.
+## Keep the places fresh
+
+The update runs by itself every Tuesday. Two things need a person now and then:
+
+- **Collect everything again every few months.** A change file names the corners of an area or a road, but not where they are, unless they were changed on the same day. About eight places a day are left out for that reason, height limits among them. A full collection finds them. It takes about 20 minutes and has to run on your own computer:
+
+  ```sh
+  npm run data           # collects everything, then adds the changes of the last days
+  npm run data:publish   # puts it online, needs GitHub's command line program gh
+  ```
+
+- **Switch the update on again if GitHub paused it.** GitHub does that after 60 days without a change in the repository: *Actions, Place data, Enable workflow*. The next update catches up on everything it missed.
 
 ## Tests
 
 ```sh
 npm test            # calculations, texts, countries, trip planning
-npm run test:data   # the Python program that collects the places
+npm run test:data   # the Python programs for the places
 npm run build
 npm run test:e2e    # clicks through the built app in Google Chrome, with small stand-ins for all outside services
 ```
@@ -67,7 +79,7 @@ GitHub runs all four on every push. The main branch is published only if they pa
 ## Publish your own copy
 
 1. Fork the repository. In *Settings, Pages* choose **GitHub Actions** as the source.
-2. In *Actions* start **Place data**. It collects the places, stores them as the release `data` and starts the publishing. After that it runs by itself every Tuesday.
+2. In *Actions* start **Place data**. It takes over the places from here, brings them up to date, stores them as the release `data` and starts the publishing. After that it runs by itself every Tuesday.
 3. Fill in [`public/config.json`](public/config.json): your repository and a contact address. The public route server asks for one that is easy to find. As long as `contactEmail` is empty, the site asks search engines not to list it.
 
 ## Where to find what
@@ -80,7 +92,7 @@ GitHub runs all four on every push. The main branch is published only if they pa
 | `src/ui` | the screens |
 | `src/state` | what is stored on the device, and the address of each screen |
 | `src/sw.js` | the service worker that makes the app work offline |
-| `pipeline` | the Python program for the place data, standard library only |
+| `pipeline` | the Python programs for the place data, standard library only: `build_spots.py` (collect everything), `update_spots.py` (what changed), `publish.py` (put it online) |
 | `scripts` | makes the borders and the icons, only needed when they change |
 
 ## What it cannot promise

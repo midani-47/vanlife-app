@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:data": "python3 -m unittest discover -s pipeline -p 'test_*.py'",
     "test:e2e": "node tests/e2e/run.mjs",
-    "data": "python3 pipeline/build_spots.py --out public/data"
+    "data": "python3 pipeline/build_spots.py --out public/data --previous public/data/meta.json && npm run data:update",
+    "data:update": "python3 pipeline/update_spots.py --data public/data",
+    "data:publish": "python3 pipeline/publish.py --data public/data"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

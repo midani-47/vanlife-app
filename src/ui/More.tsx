@@ -189,7 +189,7 @@ export function About() {
       </ul>
       <h2>Where the data comes from</h2>
       <ul>
-        <li>Places, services, height limits and maps: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. The app collects them once a week with <a href="https://qlever.dev">QLever</a>. Something wrong? <a href="https://www.openstreetmap.org/fixthemap">Fix the map</a>.</li>
+        <li>Places, services, height limits and maps: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Collected with <a href="https://qlever.dev">QLever</a> and brought up to date every week. Something wrong? <a href="https://www.openstreetmap.org/fixthemap">Fix the map</a>.</li>
         <li>Map tiles: <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://openmaptiles.org">OpenMapTiles</a>. Hills: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen terrain tiles and their sources</a>.</li>
         <li>Weather: <a href="https://open-meteo.com">Open-Meteo</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
         <li>Routes: <a href="https://github.com/valhalla/valhalla">Valhalla</a> on the server of FOSSGIS e.V.</li>
