@@ -56,7 +56,7 @@ npm run dev
 
 The update runs by itself every Tuesday. Two things need a person now and then:
 
-- **Collect everything again every few months.** A change file names the corners of an area or a road, but not where they are, unless they were changed on the same day. About eight places a day are left out for that reason, height limits among them. A full collection finds them. It takes about 20 minutes and has to run on your own computer:
+- **Collect everything again every few months.** A change file names the corners of an area or a road, but not where they are, unless they were changed on the same day. About eight places a day are left out for that reason, height limits among them. A full collection finds them. It has to run on your own computer and takes a quarter of an hour, or much longer if the free database makes it wait:
 
   ```sh
   npm run data           # collects everything, then adds the changes of the last days
@@ -78,9 +78,10 @@ GitHub runs all four on every push. The main branch is published only if they pa
 
 ## Publish your own copy
 
-1. Fork the repository. In *Settings, Pages* choose **GitHub Actions** as the source.
-2. In *Actions* start **Place data**. It takes over the places from here, brings them up to date, stores them as the release `data` and starts the publishing. After that it runs by itself every Tuesday.
-3. Fill in [`public/config.json`](public/config.json): your repository and a contact address. The public route server asks for one that is easy to find. As long as `contactEmail` is empty, the site asks search engines not to list it.
+1. Fork the repository.
+2. In *Actions* start **Place data**. It takes over the places from here, brings them up to date and stores them as the release `data`. Then it starts the publishing, which writes the finished site to the branch `gh-pages`. From then on it runs by itself every Tuesday.
+3. In *Settings, Pages* choose *Deploy from a branch* and the branch `gh-pages`.
+4. Fill in [`public/config.json`](public/config.json): your repository and a contact address. The public route server asks for one that is easy to find. As long as `contactEmail` is empty, the site asks search engines not to list it.
 
 ## Where to find what
 

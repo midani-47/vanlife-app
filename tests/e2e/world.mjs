@@ -95,6 +95,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 
 export async function startWorld() {
   let origin = ''
+  let renewed = false // has a new version of the app been published? From then on the network is slow.
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, origin)
     const json = (value) => {
@@ -102,6 +103,8 @@ export async function startWorld() {
       response.end(JSON.stringify(value))
     }
     const path = decodeURIComponent(url.pathname)
+    const slow = { '/planet': 3000, '/app/manifest.webmanifest': 6000 }[path]
+    if (renewed && slow) await new Promise((done) => setTimeout(done, slow))
     // The outside services
     if (path === '/planet') return json({ tilejson: '3.0.0', tiles: [`${origin}/planet/test/{z}/{x}/{y}.pbf`], minzoom: 0, maxzoom: 14, vector_layers: [] })
     if (path.endsWith('.pbf')) return response.writeHead(200, { 'content-type': 'application/x-protobuf' }).end()
@@ -118,7 +121,8 @@ export async function startWorld() {
     }
     if (file.startsWith('data/')) return placeData[file.slice(5)] ? json(placeData[file.slice(5)]) : response.writeHead(404).end()
     try {
-      const content = await readFile(join('dist', normalize('/' + file)))
+      let content = await readFile(join('dist', normalize('/' + file)))
+      if (file === 'sw.js' && renewed) content = String(content).replace(/shell-[0-9a-f]+/, 'shell-next')
       response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' })
       response.end(content)
     } catch {
@@ -129,6 +133,7 @@ export async function startWorld() {
   origin = `http://127.0.0.1:${server.address().port}`
   return {
     address: `${origin}/app/`,
+    renew: () => { renewed = true },
     stop: () => new Promise((done) => {
       server.close(done)
       server.closeAllConnections()

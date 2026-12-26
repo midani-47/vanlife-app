@@ -19,7 +19,7 @@ Only the Python standard library is used. Run it with:
 
     python3 pipeline/build_spots.py --out public/data
 
-It takes about a quarter of an hour, mostly waiting for the free server. Between two
+It takes a quarter of an hour or longer, mostly waiting for the free server. Between two
 runs update_spots.py keeps the data up to date.
 
 Data: (c) OpenStreetMap contributors, Open Database License (ODbL).

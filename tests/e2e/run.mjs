@@ -212,14 +212,25 @@ await step('nothing is wider than a small phone', p, async () => {
 })
 await p.context().close()
 
-// Last, because the server is switched off for it.
+// From here on the app keeps itself on the phone, with a service worker.
 const o = await phone({ serviceWorkers: 'allow' })
-await step('it opens without a connection', o, async () => {
+await step('a new version is offered and used', o, async () => {
   await press(o, /Panel van, 6 m/)
   await press(o, 'Show where I am')
   await see(o, 'Stellplatz am See')
-  await o.waitForTimeout(2500) // the map is still flying there
   await o.waitForFunction(() => navigator.serviceWorker.controller !== null)
+  world.renew()
+  await o.reload() // the browser starts to fetch the new version before the page listens
+  await see(o, 'A new version is ready.')
+  await o.reload() // not used yet, so the next visit offers it again
+  await see(o, 'A new version is ready.')
+  await Promise.all([o.waitForEvent('load'), press(o, 'Use it')])
+  await see(o, 'Stellplatz am See')
+  assert.deepEqual(await o.evaluate(async () => (await caches.keys()).filter((name) => name.startsWith('shell-'))), ['shell-next'])
+})
+// Last, because the server is switched off for it.
+await step('it opens without a connection', o, async () => {
+  await o.waitForTimeout(2500) // the map is still flying there
   await o.reload() // now everything comes through the service worker once
   await see(o, 'Stellplatz am See')
   await o.waitForTimeout(800)
