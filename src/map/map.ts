@@ -4,6 +4,7 @@
  */
 import type { Feature, FeatureCollection } from 'geojson'
 import type * as maplibregl from 'maplibre-gl'
+import helper from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { countryAt, country } from '../lib/countries'
 import { distanceKm, type Bounds, type LatLon } from '../lib/geo'
 import { live, saved } from '../state/store'
@@ -42,8 +43,10 @@ export async function startMap(container: HTMLElement, events: MapEvents): Promi
     container.replaceWith(map.getContainer())
     return 'ready'
   }
+  void fetch(helper).catch(() => undefined) // the library asks for its helper late; by then the browser has it
   const engine = await import('./engine').catch(() => null)
   if (!engine) return 'missing'
+  engine.setWorkerUrl(helper)
   const { view } = saved.get()
   try {
     map = new engine.Map({
@@ -84,8 +87,8 @@ export async function startMap(container: HTMLElement, events: MapEvents): Promi
   })
   // The library writes failed tiles to the console by default; offline that is normal.
   map.on('error', () => undefined)
-  map.once('load', report)
   map.once('idle', drawn)
+  report() // so that the places load next to the map and not after it
   if (import.meta.env.DEV || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) Object.assign(window, { map })
   return 'ready'
 }

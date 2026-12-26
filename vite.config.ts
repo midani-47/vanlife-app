@@ -22,7 +22,7 @@ function offlineWorker(): Plugin {
     name: 'offline-worker',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const built = Object.keys(bundle).filter((f) => !/\.(map|woff)$/.test(f)) // every browser that runs this app takes the woff2 fonts
+      const built = Object.keys(bundle).filter((f) => !/\.(map|woff)$|vietnamese/.test(f)) // every browser that runs this app takes the woff2 fonts
       const still = walk('public').filter((f) => !f.startsWith('data') && !f.startsWith('.') && f !== 'og.png')
       const files = ['./', ...new Set([...built, ...still])].filter((f) => f !== 'index.html')
       const source = readFileSync('src/sw.js', 'utf8')
@@ -46,7 +46,8 @@ function fromConfig(): Plugin {
     name: 'from-config',
     transformIndexHtml() {
       const { contactEmail, services } = JSON.parse(readFileSync('public/config.json', 'utf8'))
-      const tags: HtmlTagDescriptor[] = [{ tag: 'link', attrs: { rel: 'preconnect', href: services.map, crossorigin: true }, injectTo: 'head' }]
+      // The map asks this file where its tiles are. Loading it early opens the line to the map server as well.
+      const tags: HtmlTagDescriptor[] = [{ tag: 'link', attrs: { rel: 'preload', href: `${services.map}/planet`, as: 'fetch', crossorigin: 'anonymous' }, injectTo: 'head' }]
       // Search engines stay out until the file names someone to contact.
       if (!contactEmail) tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' })
       return tags

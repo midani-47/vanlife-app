@@ -6,7 +6,6 @@ const FILES = __FILES__
 const SHELL = 'shell-__VERSION__'
 const AREAS = 'areas-v1' // tiles of areas the user saved; never cleaned automatically
 const TILES = 'tiles-v1' // tiles seen lately
-const FONTS = 'fonts-v1'
 const DATA = 'data-v1'
 const INFO = 'info-v1' // map description, weather
 const MOST_TILES = 1200
@@ -22,7 +21,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     (async () => {
-      for (const name of await caches.keys()) if (name.startsWith('shell-') && name !== SHELL) await caches.delete(name)
+      for (const name of await caches.keys()) if ((name.startsWith('shell-') && name !== SHELL) || name === 'fonts-v1') await caches.delete(name) // the first versions kept map letters
       await self.clients.claim()
     })(),
   )
@@ -48,22 +47,12 @@ self.addEventListener('fetch', (e) => {
   // Map tiles: .../planet/20261220_001001_pt/9/275/177.pbf. The version changes every week, the key does not.
   const tile = url.pathname.match(/^\/planet\/[^/]+\/(\d+\/\d+\/\d+)\.pbf$/)
   if (tile) return e.respondWith(mapTile(e, request, `${url.origin}/planet/${tile[1]}.pbf`))
-  if (/^\/fonts\/.+\.pbf$/.test(url.pathname)) return e.respondWith(cacheFirst(request, FONTS))
   if (url.pathname === '/planet') return e.respondWith(networkFirst(request, INFO, 4000))
   if (url.pathname === '/v1/forecast') return e.respondWith(networkFirst(request, INFO, 8000))
 })
 
 async function shell(key, request) {
   return (await caches.match(key, { cacheName: SHELL, ignoreSearch: true })) ?? fetch(request)
-}
-
-async function cacheFirst(request, name) {
-  const cache = await caches.open(name)
-  const have = await cache.match(request)
-  if (have) return have
-  const answer = await fetch(request)
-  if (answer.ok) await cache.put(request, answer.clone())
-  return answer
 }
 
 async function networkFirst(request, name, patience) {

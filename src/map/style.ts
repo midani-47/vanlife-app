@@ -3,6 +3,10 @@
  * One function makes both the day and the night version. All layers live here,
  * from the bottom to the top, including the empty ones that map.ts fills.
  */
+import regular from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url'
+import regularExtended from '@fontsource/barlow/files/barlow-latin-ext-400-normal.woff2?url'
+import bold from '@fontsource/barlow/files/barlow-latin-600-normal.woff2?url'
+import boldExtended from '@fontsource/barlow/files/barlow-latin-ext-600-normal.woff2?url'
 import type { ExpressionSpecification, GeoJSONSourceSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl'
 import { services } from '../config'
 import { borderShapes, COUNTRIES, type Status } from '../lib/countries'
@@ -42,9 +46,17 @@ const byZoom = (...stops: number[]): ExpressionSpecification => ['interpolate', 
 const is = (field: string, ...values: string[]): ExpressionSpecification => ['match', ['get', field], values, true, false]
 const all = (...x: ExpressionSpecification[]): ExpressionSpecification => ['all', ...x]
 const priced: ExpressionSpecification = ['!=', ['get', 'price'], '']
-const NORMAL = ['Noto Sans Regular']
-const BOLD = ['Noto Sans Bold']
-const ITALIC = ['Noto Sans Italic']
+
+// The map draws its letters itself, from the files that the app has loaded anyway. That saves 365 KB before the
+// first map appears. Greek, Cyrillic and all other alphabets come from the fonts of the device.
+const NORMAL = ['Barlow Regular']
+const BOLD = ['Barlow SemiBold']
+const LATIN = ['U+0-FF', 'U+131', 'U+152-153', 'U+2BB-2BC', 'U+2C6', 'U+2DA', 'U+2DC', 'U+2000-206F', 'U+20AC', 'U+2122']
+const EXTENDED = ['U+100-2BA', 'U+2BD-2C5', 'U+2C7-2CC', 'U+1E00-1E9F', 'U+1EF2-1EFF']
+const LETTERS: StyleSpecification['font-faces'] = {
+  [NORMAL[0]]: [{ url: regular, 'unicode-range': LATIN }, { url: regularExtended, 'unicode-range': EXTENDED }],
+  [BOLD[0]]: [{ url: bold, 'unicode-range': LATIN }, { url: boldExtended, 'unicode-range': EXTENDED }],
+}
 
 export function makeStyle(theme: Theme, hills: boolean): StyleSpecification {
   const c = COLORS[theme]
@@ -119,14 +131,14 @@ export function makeStyle(theme: Theme, hills: boolean): StyleSpecification {
     { id: 'route-dash', type: 'line', source: 'route', minzoom: 5, paint: { 'line-color': theme === 'day' ? '#ffffff' : '#2a2d31', 'line-width': byZoom(5, 0.6, 10, 1.1, 16, 1.8), 'line-dasharray': [5, 4] } },
 
     // Names
-    { id: 'name-road', type: 'symbol', ...base, 'source-layer': 'transportation_name', minzoom: 13, filter: is('class', 'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'), layout: { 'symbol-placement': 'line', 'text-field': NAME, 'text-font': NORMAL, 'text-size': byZoom(13, 10.5, 18, 15) }, paint: { 'text-color': c.minor, 'text-halo-color': c.halo, 'text-halo-width': 1.4 } },
+    { id: 'name-road', type: 'symbol', ...base, 'source-layer': 'transportation_name', minzoom: 13, filter: is('class', 'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'), layout: { 'symbol-placement': 'line', 'text-field': NAME, 'text-font': NORMAL, 'text-size': byZoom(13, 11, 18, 16) }, paint: { 'text-color': c.minor, 'text-halo-color': c.halo, 'text-halo-width': 1.4 } },
     { id: 'name-ref', type: 'symbol', ...base, 'source-layer': 'transportation_name', minzoom: 7, filter: all(is('class', 'motorway', 'trunk', 'primary'), ['has', 'ref']), layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': ['get', 'ref'], 'text-font': BOLD, 'text-size': 10, 'text-rotation-alignment': 'viewport' }, paint: { 'text-color': c.minor, 'text-halo-color': c.halo, 'text-halo-width': 1.8 } },
-    { id: 'name-river', type: 'symbol', ...base, 'source-layer': 'waterway', minzoom: 12, layout: { 'symbol-placement': 'line', 'text-field': NAME, 'text-font': ITALIC, 'text-size': 11 }, paint: { 'text-color': c.waterText, 'text-halo-color': c.halo, 'text-halo-width': 1 } },
-    { id: 'name-water', type: 'symbol', ...base, 'source-layer': 'water_name', layout: { 'text-field': NAME, 'text-font': ITALIC, 'text-size': byZoom(3, 10, 12, 14), 'text-max-width': 7 }, paint: { 'text-color': c.waterText, 'text-halo-color': c.water, 'text-halo-width': 1 } },
+    { id: 'name-river', type: 'symbol', ...base, 'source-layer': 'waterway', minzoom: 12, layout: { 'symbol-placement': 'line', 'text-field': NAME, 'text-font': NORMAL, 'text-size': 11 }, paint: { 'text-color': c.waterText, 'text-halo-color': c.halo, 'text-halo-width': 1 } },
+    { id: 'name-water', type: 'symbol', ...base, 'source-layer': 'water_name', layout: { 'text-field': NAME, 'text-font': NORMAL, 'text-size': byZoom(3, 10, 12, 14), 'text-max-width': 7 }, paint: { 'text-color': c.waterText, 'text-halo-color': c.water, 'text-halo-width': 1 } },
     { id: 'peaks', type: 'symbol', ...base, 'source-layer': 'mountain_peak', minzoom: 11, filter: ['has', 'ele'], layout: { 'text-field': ['concat', '\u25b2\n', NAME, '\n', ['to-string', ['get', 'ele']], ' m'], 'text-font': NORMAL, 'text-size': 10, 'text-line-height': 1.1, 'symbol-sort-key': ['get', 'rank'] }, paint: { 'text-color': c.minor, 'text-halo-color': c.halo, 'text-halo-width': 1.2 } },
-    { id: 'name-village', type: 'symbol', ...base, 'source-layer': 'place', minzoom: 10, filter: is('class', 'village', 'hamlet', 'suburb'), layout: { 'text-field': NAME, 'text-font': NORMAL, 'text-size': byZoom(10, 10.5, 15, 15), 'text-max-width': 8, 'symbol-sort-key': ['get', 'rank'] }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.5 } },
-    { id: 'name-town', type: 'symbol', ...base, 'source-layer': 'place', minzoom: 7, filter: is('class', 'town'), layout: { 'text-field': NAME, 'text-font': NORMAL, 'text-size': byZoom(7, 10.5, 14, 18), 'text-max-width': 8, 'symbol-sort-key': ['get', 'rank'] }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.6 } },
-    { id: 'name-city', type: 'symbol', ...base, 'source-layer': 'place', minzoom: 4, filter: is('class', 'city'), layout: { 'text-field': NAME, 'text-font': BOLD, 'text-size': byZoom(4, 10, 8, 14, 13, 21), 'text-max-width': 8, 'symbol-sort-key': ['get', 'rank'] }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.8 } },
+    { id: 'name-village', type: 'symbol', ...base, 'source-layer': 'place', minzoom: 10, filter: is('class', 'village', 'hamlet', 'suburb'), layout: { 'text-field': NAME, 'text-font': NORMAL, 'text-size': byZoom(10, 11.2, 15, 16), 'text-max-width': 8, 'symbol-sort-key': ['get', 'rank'] }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.5 } },
+    { id: 'name-town', type: 'symbol', ...base, 'source-layer': 'place', minzoom: 7, filter: is('class', 'town'), layout: { 'text-field': NAME, 'text-font': NORMAL, 'text-size': byZoom(7, 11.5, 14, 19), 'text-max-width': 8, 'symbol-sort-key': ['get', 'rank'] }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.6 } },
+    { id: 'name-city', type: 'symbol', ...base, 'source-layer': 'place', minzoom: 4, filter: is('class', 'city'), layout: { 'text-field': NAME, 'text-font': BOLD, 'text-size': byZoom(4, 10.8, 8, 15, 13, 22), 'text-max-width': 8, 'symbol-sort-key': ['get', 'rank'] }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.8 } },
     { id: 'name-country', type: 'symbol', ...base, 'source-layer': 'place', maxzoom: 7, filter: is('class', 'country'), layout: { 'text-field': NAME, 'text-font': BOLD, 'text-size': byZoom(2, 9, 6, 16), 'text-max-width': 7, 'symbol-sort-key': ['get', 'rank'] }, paint: { 'text-color': c.minor, 'text-halo-color': c.halo, 'text-halo-width': 1.6 } },
 
     {
@@ -148,7 +160,7 @@ export function makeStyle(theme: Theme, hills: boolean): StyleSpecification {
       id: 'bridges', type: 'symbol', source: 'bridges', minzoom: 9,
       layout: {
         'icon-image': 'height', 'icon-size': byZoom(9, 0.5, 13, 0.85, 16, 1.05), 'text-field': ['step', ['zoom'], '', 11.5, ['get', 'label']],
-        'text-font': BOLD, 'text-size': byZoom(11.5, 7.5, 13, 9, 16, 11), 'symbol-sort-key': ['get', 'height'], 'icon-padding': 1, 'text-padding': 0, 'text-optional': true,
+        'text-font': BOLD, 'text-size': byZoom(11.5, 9, 13, 11, 16, 13.4), 'text-offset': [0, -0.09], 'symbol-sort-key': ['get', 'height'], 'icon-padding': 1, 'text-padding': 0, 'text-optional': true,
       },
       paint: { 'text-color': '#16181b' },
     },
@@ -160,7 +172,7 @@ export function makeStyle(theme: Theme, hills: boolean): StyleSpecification {
         'icon-offset': ['step', ['zoom'], ['literal', [0, 0]], 11, ['case', priced, ['literal', [0, 8.5]], ['literal', [0, 0]]]],
         'icon-size': byZoom(6.8, 0.5, 9, 0.72, 12, 0.95, 16, 1.2),
         'symbol-sort-key': ['get', 'sort'], 'icon-padding': 1,
-        'text-field': ['step', ['zoom'], '', 12.5, ['get', 'name']], 'text-font': NORMAL, 'text-size': 11.5, 'text-anchor': 'top',
+        'text-field': ['step', ['zoom'], '', 12.5, ['get', 'name']], 'text-font': NORMAL, 'text-size': 12.2, 'text-anchor': 'top',
         'text-offset': ['interpolate', ['linear'], ['zoom'], 12, ['case', priced, ['literal', [0, 2.75]], ['literal', [0, 1.35]]], 16, ['case', priced, ['literal', [0, 3.4]], ['literal', [0, 1.6]]]],
         'text-max-width': 9, 'text-optional': true,
       },
@@ -185,7 +197,7 @@ export function makeStyle(theme: Theme, hills: boolean): StyleSpecification {
   })
   return {
     version: 8,
-    glyphs: `${services().map}/fonts/{fontstack}/{range}.pbf`,
+    'font-faces': LETTERS,
     sources: {
       osm: {
         type: 'vector', url: `${services().map}/planet`,

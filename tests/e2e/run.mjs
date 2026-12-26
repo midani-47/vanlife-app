@@ -23,8 +23,9 @@ async function phone(more = {}) {
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/Vienna', serviceWorkers: 'block',
     geolocation: { latitude: HOME.lat, longitude: HOME.lon }, permissions: ['geolocation', 'clipboard-read', 'clipboard-write'], ...more,
   })
-  // The relief is the only thing the small world does not have.
+  // Two addresses are not taken from config.json while the app runs: the relief, and the early call to the map server.
   await context.route('https://s3.amazonaws.com/**', (r) => r.fulfill({ status: 204 }))
+  await context.route('https://tiles.openfreemap.org/**', (r) => r.fulfill({ json: {} }))
   context.setDefaultTimeout(12_000)
   const page = await context.newPage()
   page.on('pageerror', (e) => problems.push(`${e.message} ${(e.stack ?? '').split('\n')[1] ?? ''}`))

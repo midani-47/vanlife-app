@@ -1,6 +1,6 @@
 /**
- * Saves an area so that it works without a connection: map tiles, letters and
- * all places in it.
+ * Saves an area so that it works without a connection: map tiles and all places
+ * in it.
  *
  * OpenFreeMap allows this for apps as long as a download is started by the
  * user, stays below 3,000 tiles and 50 MB, and runs at most four requests at a
@@ -10,7 +10,7 @@ import { services } from '../config'
 import { tilesInBounds, type Bounds } from './geo'
 import { DATA_ZOOM, dataUrl, tileNames } from './spots'
 
-export const CACHES = { areas: 'areas-v1', data: 'data-v1', fonts: 'fonts-v1' }
+export const CACHES = { areas: 'areas-v1', data: 'data-v1' }
 const MOST_TILES = 2500
 const MOST_BYTES = 45e6
 const LANES = 4
@@ -43,18 +43,13 @@ export async function saveArea(b: Bounds, maxZoom: number, progress: (done: numb
   if (!('caches' in window)) throw new Error('This browser cannot store maps.')
   const info = (await (await fetch(`${services().map}/planet`, { signal })).json()) as { tiles: string[] }
   const template = info.tiles[0]
-  const [areas, data, fonts] = await Promise.all([caches.open(CACHES.areas), caches.open(CACHES.data), caches.open(CACHES.fonts)])
+  const [areas, data] = await Promise.all([caches.open(CACHES.areas), caches.open(CACHES.data)])
   await caches.open('info-v1').then((c) => c.put(`${services().map}/planet`, new Response(JSON.stringify(info), { headers: { 'Content-Type': 'application/json' } })))
 
   const jobs: { url: string; key: string; cache: Cache; optional?: boolean }[] = []
   for (const f of ['index.json', 'overview.json', 'meta.json']) jobs.push({ url: dataUrl(f), key: dataUrl(f), cache: data })
   for (const layer of ['sleep', 'service', 'limits'] as const)
     for (const name of await tileNames(layer, b)) jobs.push({ url: dataUrl(`${layer}/${name}.json`), key: dataUrl(`${layer}/${name}.json`), cache: data })
-  for (const font of ['Noto Sans Regular', 'Noto Sans Bold', 'Noto Sans Italic'])
-    for (const range of ['0-255', '256-511', '8192-8447']) {
-      const url = `${services().map}/fonts/${encodeURIComponent(font)}/${range}.pbf`
-      jobs.push({ url, key: url, cache: fonts, optional: true })
-    }
   for (const t of tileList(b, maxZoom)) {
     const url = template.replace('{z}', String(t.z)).replace('{x}', String(t.x)).replace('{y}', String(t.y))
     jobs.push({ url, key: tileKey(t.z, t.x, t.y), cache: areas, optional: true })
