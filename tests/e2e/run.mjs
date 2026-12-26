@@ -19,7 +19,7 @@ await rm('test-results', { recursive: true, force: true })
 const browser = await engines[engine].launch(engine === 'chromium' ? { channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] } : {})
 
 const problems = [] // errors that the pages report themselves
-let quiet = false // while the server is off, failed requests are expected
+let quiet = false // while something is broken on purpose, errors are expected
 
 /** A phone with its own memory. */
 async function phone(more = {}) {
@@ -32,7 +32,7 @@ async function phone(more = {}) {
   await context.route('https://tiles.openfreemap.org/**', (r) => r.fulfill({ json: {} }))
   context.setDefaultTimeout(12_000)
   const page = await context.newPage()
-  page.on('pageerror', (e) => problems.push(`${e.message} ${(e.stack ?? '').split('\n')[1] ?? ''}`))
+  page.on('pageerror', (e) => !quiet && problems.push(`${e.message} ${(e.stack ?? '').split('\n')[1] ?? ''}`))
   page.on('console', (m) => {
     // Safari does not know this setting for the keyboard of phones, and says so.
     if (m.type() === 'error' && !quiet && !m.text().includes('interactive-widget')) problems.push(m.text())
@@ -244,6 +244,23 @@ await step('nothing is wider than a small phone', p, async () => {
   }
 })
 await p.context().close()
+
+const broken = await phone()
+quiet = true
+await step('a screen that fails leaves the others alone', broken, async () => {
+  await broken.evaluate(() => { Intl.DateTimeFormat = () => { throw new Error('broken on purpose') } })
+  await open(broken, '#/place/n1/47.80000,13.04500')
+  await see(broken, 'This screen did not open')
+  await open(broken, '#/van')
+  await see(broken, 'My van')
+})
+await step('a browser that is too old gets a sentence', broken, async () => {
+  await broken.route(/assets\/index-.*\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: 'a language from the future' }))
+  await broken.goto(world.address)
+  await see(broken, /This browser may be too old/)
+})
+await broken.context().close()
+quiet = false
 
 // From here on the app keeps itself on the phone, with a service worker.
 const o = await phone({ serviceWorkers: 'allow' })

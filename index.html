@@ -21,6 +21,13 @@
   </head>
   <body>
     <div id="root"><p class="start">Vanlife</p></div>
+    <script>
+      // A browser that is too old stumbles over the program. It gets a sentence instead of an empty page.
+      addEventListener('error', function () {
+        var start = document.querySelector('.start')
+        if (start) start.textContent = 'Vanlife did not start. This browser may be too old: please update it, or try another one.'
+      })
+    </script>
     <noscript>This map needs JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

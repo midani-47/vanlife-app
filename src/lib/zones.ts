@@ -45,6 +45,24 @@ function find(p: LatLon): string | undefined {
 
 const formats = new Map<string, Intl.DateTimeFormat>()
 
+/**
+ * A zone that this browser can calculate with. Countries found new zones now and
+ * then (Coyhaique in Chile in 2025), and an older phone has never heard of them.
+ * It then gets the same distance to UTC; only a change to summer time is missed.
+ */
+export function knownZone(name: string, secondsAhead: number): string | undefined {
+  const behind = -secondsAhead / 3600 // "Etc/GMT+3" is three hours behind
+  for (const zone of [name, `Etc/GMT${behind < 0 ? '' : '+'}${behind}`]) {
+    try {
+      new Intl.DateTimeFormat('en-GB', { timeZone: zone })
+      return zone
+    } catch {
+      // not known here
+    }
+  }
+  return undefined // the zone of this device
+}
+
 /** How far the clock of a zone is ahead of UTC at a moment, in milliseconds. */
 export function offsetAt(t: number, zone?: string): number {
   if (!zone) return -new Date(t).getTimezoneOffset() * 60_000

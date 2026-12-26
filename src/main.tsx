@@ -10,9 +10,10 @@ import { loadConfig } from './config'
 import { firstMap } from './map/map'
 import { loadSaved, toast } from './state/store'
 import { App } from './ui/App'
+import { Net } from './ui/Net'
 
 await Promise.all([loadConfig(), loadSaved()])
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(<Net id="app"><App /></Net>)
 
 /** The service worker lets the app open without a connection. */
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

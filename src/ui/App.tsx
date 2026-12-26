@@ -11,6 +11,7 @@ import { useWide } from './bits'
 import { Explore } from './Explore'
 import { JournalScreen } from './Journal'
 import { About, MoreScreen } from './More'
+import { Net } from './Net'
 import { PlaceSheet } from './Place'
 import { RulesScreen } from './Rules'
 import { LocateButton, TownSearch } from './Search'
@@ -232,6 +233,7 @@ export function App() {
   }, [id])
 
   const over = OVER_MAP.includes(screen.at)
+  const content = <Net id={id}><Content screen={screen} /></Net>
   return (
     <div className={wide ? 'app wide' : 'app narrow'}>
       <section className="stage" aria-label="Map with search and buttons">
@@ -247,11 +249,11 @@ export function App() {
         {!online && <p className="offline"><WifiOff size={16} aria-hidden="true" /> Offline</p>}
       </section>
       {wide ? (
-        <div className="panel"><Tabs at={screen.at} /><main className="panel-body"><Content screen={screen} /></main></div>
+        <div className="panel"><Tabs at={screen.at} /><main className="panel-body">{content}</main></div>
       ) : over ? (
-        <Sheet id={id} top={screen.at === 'rules' ? 0 : 72}><Content screen={screen} /></Sheet>
+        <Sheet id={id} top={screen.at === 'rules' ? 0 : 72}>{content}</Sheet>
       ) : (
-        <main className="page"><Content screen={screen} /></main>
+        <main className="page">{content}</main>
       )}
       {!wide && <Tabs at={screen.at} />}
       <Toast />

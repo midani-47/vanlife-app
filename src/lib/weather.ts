@@ -3,6 +3,7 @@ import { services } from '../config'
 import { compassWord, type LatLon } from './geo'
 import { sunPosition, sunTimes } from './sun'
 import type { Van } from './van'
+import { knownZone } from './zones'
 
 export type Hour = {
   /** Start of the hour, milliseconds since 1970. */
@@ -20,7 +21,7 @@ export type Hour = {
   sun: number
 }
 
-export type Weather = LatLon & { hours: Hour[]; zone: string; offset: number; fetched: number }
+export type Weather = LatLon & { hours: Hour[]; zone?: string; offset: number; fetched: number }
 
 const FIELDS = [
   'temperature_2m', 'precipitation', 'snowfall', 'weather_code', 'wind_speed_10m', 'wind_gusts_10m', 'wind_direction_10m',
@@ -90,7 +91,7 @@ export function readWeather(raw: Raw): Weather {
       sun: at('shortwave_radiation', i),
     })
   }
-  return { lat: raw.latitude, lon: raw.longitude, zone: raw.timezone, offset: raw.utc_offset_seconds, hours, fetched: Date.now() }
+  return { lat: raw.latitude, lon: raw.longitude, zone: knownZone(raw.timezone, raw.utc_offset_seconds), offset: raw.utc_offset_seconds, hours, fetched: Date.now() }
 }
 
 /** Hour of the day (0 to 23) at the place, not on the phone. */

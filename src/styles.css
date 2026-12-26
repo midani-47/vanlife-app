@@ -74,7 +74,8 @@ svg { flex: none; }
 .bad { color: var(--bad); }
 .good { color: var(--good); }
 .spacer { flex: 1; }
-.start { font: 600 2rem var(--head); padding: 40vh 0 0; text-align: center; color: var(--soft); }
+.failed h1 { margin-bottom: 8px; }
+.start { font: 600 1.7rem/1.3 var(--head); padding: 36vh 24px 0; text-align: center; text-wrap: balance; color: var(--soft); }
 
 /* ---- Frame ---------------------------------------------------------------- */
 

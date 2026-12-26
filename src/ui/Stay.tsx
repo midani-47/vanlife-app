@@ -74,7 +74,7 @@ export function Tonight({ weather: w, surface }: { weather: Weather; surface?: s
   )
 }
 
-function Bars({ stay, zone }: { stay: Stay; zone: string }) {
+function Bars({ stay, zone }: { stay: Stay; zone?: string }) {
   const { start, until, resources } = stay
   const longest = Math.max(...resources.map((r) => r.ends ?? 0))
   const span = Math.min(until - start, Math.max(5 * 24 * HOUR, Math.min(14 * 24 * HOUR, (longest - start) * 1.08)))
