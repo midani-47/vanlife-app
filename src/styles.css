@@ -414,6 +414,21 @@ blockquote { font-style: italic; line-height: 1.45; }
 .photos { display: grid; gap: 10px; margin: 6px 0 14px; }
 .entry-place { display: flex; align-items: center; gap: 16px; font-size: 1.15rem; margin: 6px 0; }
 .entry-place .text-button { font-size: 1rem; }
+.story > h1 { margin-bottom: 10px; }
+.journey { position: relative; min-width: 0; margin: 14px 0 0; padding: 12px 0 2px; border: 0; border-top: 1px solid var(--line); }
+.journey legend { float: left; width: calc(100% - 110px); padding: 6px 0; font: 600 1.15rem/1.3 var(--head); }
+.journey .check { clear: both; }
+.title-input + .journey { border-top: 0; }
+.journey > .text-button { position: absolute; right: 0; top: 10px; }
+.journey .check input:checked + span { color: inherit; }
+.journey .check input:not(:checked) + span { color: var(--soft); }
+.story-end { margin-top: 18px; }
+.preview { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--paper); color: var(--ink); }
+.preview[open] { display: flex; flex-direction: column; }
+.preview::backdrop { background: rgb(0 0 0 / 0.55); }
+.preview-bar { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; border-bottom: 1px solid var(--line); }
+.preview iframe { flex: 1; width: 100%; border: 0; }
+@media (min-width: 900px) { .preview { width: min(1020px, 92vw); height: 92dvh; margin: auto; border-radius: 12px; } }
 .areas li { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .areas li > :first-child { flex: 1; }
 progress { width: 100%; height: 14px; accent-color: var(--blue); }

@@ -1,18 +1,19 @@
 /** The travel journal: nights, words and photos. It stays on this device until you export it. */
-import { Download, ImagePlus, MapPin, Moon, Plus, Trash2, X } from 'lucide-react'
+import { ImagePlus, MapPin, Moon, Plus, Send, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { country, countryAt } from '../lib/countries'
+import { countryAt, countryName } from '../lib/countries'
 import { dateWord, plural } from '../lib/format'
 import type { LatLon } from '../lib/geo'
-import { addPhoto, getPhoto, removePhoto, toDataUrl, usePhoto } from '../lib/photos'
+import { addPhoto, removePhoto, usePhoto } from '../lib/photos'
 import { townOf, type Place } from '../lib/search'
-import { newId, saveFile, today } from '../lib/share'
+import { newId, today } from '../lib/share'
 import { flyTo } from '../map/map'
 import { go, link } from '../state/nav'
 import { live, saved, toast, useSaved, type Entry, type Photo } from '../state/store'
 import { BackRow, Switch, TitleField, Waiting } from './bits'
 import { locate, PlaceSearch } from './Search'
 import { TownSign } from './signs'
+import { StoryScreen } from './Story'
 
 const change = (id: string, c: Partial<Entry>) => saved.set((s) => ({ journal: s.journal.map((e) => (e.id === id ? { ...e, ...c } : e)) }))
 const byDate = (a: Entry, b: Entry) => b.date.localeCompare(a.date)
@@ -102,30 +103,10 @@ function EntryPage({ entry: e }: { entry: Entry }) {
   )
 }
 
-const escape = (s: string) => s.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`)
-
-/** One file with all words and photos that opens in every browser, to send or to keep. */
-async function exportPage(list: Entry[]) {
-  const parts: string[] = []
-  for (const e of [...list].sort((a, b) => a.date.localeCompare(b.date))) {
-    const pictures: string[] = []
-    for (const p of e.photos) {
-      const blob = await getPhoto(p.id)
-      if (blob) pictures.push(`<img src="${await toDataUrl(blob)}" alt="" width="${p.width}" height="${p.height}">`)
-    }
-    parts.push(
-      `<article><p class="d">${dateWord(e.date)}</p>${e.place ? `<p class="t">${escape(e.place.name)}</p>` : ''}<h2>${escape(e.title)}</h2>` +
-        e.text.split(/\n+/).filter(Boolean).map((t) => `<p>${escape(t)}</p>`).join('') + pictures.join('') + '</article>',
-    )
-  }
-  const css = 'body{font:18px/1.6 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:2rem 1rem;color:#16181b}img{width:100%;height:auto;border-radius:6px;margin:.6rem 0}article{margin:0 0 4rem}h2{margin:.4rem 0;line-height:1.25}.d{margin:0;color:#545a61}.t{display:inline-block;background:#ffcb05;border:2px solid #16181b;border-radius:7px;padding:.1rem .8rem;font-weight:600;margin:.4rem 0}'
-  saveFile('van-journal.html', `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Van journal</title><style>${css}</style>${parts.join('')}</html>`, 'text/html')
-}
-
 export function JournalScreen({ id }: { id: string }) {
   const journal = useSaved((s) => s.journal)
-  const [busy, setBusy] = useState(false)
   const list = useMemo(() => [...journal].sort(byDate), [journal])
+  if (id === 'story') return <StoryScreen />
   const open = list.find((e) => e.id === id)
   if (open) return <EntryPage key={open.id} entry={open} />
   const create = () => {
@@ -148,12 +129,13 @@ export function JournalScreen({ id }: { id: string }) {
         </dl>
       )}
       <button type="button" className="button wide-button" onClick={create}><Plus size={20} aria-hidden="true" /> New entry</button>
+      {list.length > 0 && <a className="button quiet wide-button" href={link.journal('story')}><Send size={18} aria-hidden="true" /> Make a page for friends</a>}
       <ul className="entries">
         {list.map((e) => (
           <li key={e.id}>
             <a href={link.journal(e.id)}>
               {e.photos[0] && <Picture photo={e.photos[0]} />}
-              <span className="soft">{dateWord(e.date)}{e.place ? `, ${e.place.name}` : ''}{e.place?.cc && country(e.place.cc) ? `, ${country(e.place.cc)!.name}` : ''}</span>
+              <span className="soft">{dateWord(e.date)}{e.place ? `, ${e.place.name}` : ''}{e.place?.cc ? `, ${countryName(e.place.cc)}` : ''}</span>
               <strong>{e.slept && <Moon size={17} aria-label="Slept here" />} {e.title || 'Without a title'}</strong>
               {e.text && <span>{e.text.length > 160 ? e.text.slice(0, 159) + '\u2026' : e.text}</span>}
               {e.photos.length > 1 && <span className="soft">{plural(e.photos.length, 'photo')}</span>}
@@ -162,11 +144,6 @@ export function JournalScreen({ id }: { id: string }) {
           </li>
         ))}
       </ul>
-      {list.length > 0 && (
-        <button type="button" className="button quiet" disabled={busy} onClick={async () => { setBusy(true); await exportPage(list).catch(() => toast('The page could not be made.')); setBusy(false) }}>
-          <Download size={18} aria-hidden="true" /> {busy ? 'Collecting photos' : 'Save as one web page to send'}
-        </button>
-      )}
     </div>
   )
 }

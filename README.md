@@ -16,7 +16,7 @@ A free web app for people who travel in a campervan or motorhome. No account, no
 - **Trip.** Routes for the height of your van, arrivals in local time compared with the sunset, places to break long drives, tolls and vignettes of the countries on the way, fuel cost, and where to empty and fill the tanks. Trips are shared as a link or saved as GPX.
 - **Rules.** Sleeping in a van outside campsites in 37 European countries, each with its sources and the sentence that decides. Thin sources are marked.
 - **Van.** Battery, solar, water, heating and weight of your own van, a cable and fuse calculator, and checklists.
-- **Journal.** Nights, words and photos. A photo that knows where it was taken fills in the place.
+- **Journal.** Nights, words and photos. A photo that knows where it was taken fills in the place. A trip becomes one web page with a map of the route, to send to friends or to put on a website. The exact spots stay out of it.
 - **Offline.** Save an area with its map, places and low bridges before you leave the network.
 
 ![The trip planner on a desktop at night](docs/desktop.webp)
@@ -87,7 +87,7 @@ GitHub runs all four on every push. The main branch is published only if they pa
 
 | Folder | Content |
 | --- | --- |
-| `src/lib` | calculations and requests, without any interface: `stay.ts` (how long can I stay), `trip.ts`, `van.ts`, `weather.ts`, `route.ts`, `offline.ts` |
+| `src/lib` | calculations and requests, without any interface: `stay.ts` (how long can I stay), `trip.ts`, `van.ts`, `weather.ts`, `route.ts`, `offline.ts`, `story.ts` (the page for friends) |
 | `src/data` | the rules of the countries, borders, checklists |
 | `src/map` | the map, its style and the painted road signs |
 | `src/ui` | the screens |

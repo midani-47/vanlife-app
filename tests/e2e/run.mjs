@@ -169,6 +169,26 @@ await step('the journal keeps words and photos after a reload', p, async () => {
   await see(p, 'First night')
   await p.locator('.photo img').first().waitFor()
 })
+await step('a page for friends has the chosen entries and a map', p, async () => {
+  await press(p, /First night/, 'link')
+  await press(p, 'I am here now')
+  await p.locator('.entry-place .town').waitFor()
+  await open(p, '#/journal')
+  await press(p, 'New entry')
+  await p.getByLabel('Title').fill('Only for me')
+  await open(p, '#/journal')
+  await press(p, 'Make a page for friends', 'link')
+  await p.getByLabel(/Only for me/).uncheck()
+  await press(p, 'Look at the page (1 entry)')
+  const page = p.frameLocator('dialog iframe')
+  await page.getByText('First night').waitFor()
+  await page.locator('.photos img').waitFor()
+  await page.getByRole('img', { name: /Map of the journey: 1 / }).waitFor()
+  const text = await download(p, 'Save')
+  assert.ok(text.includes('First night') && !text.includes('Only for me'))
+  await press(p, 'Close')
+  await gone(p, 'Save')
+})
 await step('a copy of everything opens on another device', p, async () => {
   await open(p, '#/more')
   await p.locator('summary', { hasText: 'Move to another device' }).click()
@@ -204,7 +224,7 @@ await step('two open windows do not overwrite each other', p, async () => {
 })
 await step('nothing is wider than a small phone', p, async () => {
   await p.setViewportSize({ width: 360, height: 700 })
-  for (const hash of ['#/', '#/trip', '#/van', '#/rules', '#/rules/AT', '#/journal', '#/more', '#/more/about', '#/place/n1/47.80000,13.04500']) {
+  for (const hash of ['#/', '#/trip', '#/van', '#/rules', '#/rules/AT', '#/journal', '#/journal/story', '#/more', '#/more/about', '#/place/n1/47.80000,13.04500']) {
     await open(p, hash)
     await p.waitForTimeout(500)
     const wide = await p.evaluate(() => [document.documentElement, ...document.querySelectorAll('.sheet-body, .page')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => `${e.className || e.tagName} ${e.scrollWidth} > ${e.clientWidth}`))

@@ -8,20 +8,26 @@ import { newId } from './share'
 const store = createStore('vanlife-photos', 'photos')
 const LONGEST = 1600
 
-export async function addPhoto(file: File): Promise<{ photo: Photo; facts: PhotoFacts }> {
-  const facts = readExif(await file.slice(0, 256 * 1024).arrayBuffer())
-  const picture = await createImageBitmap(file).catch(() => {
-    throw new Error(`This browser cannot open ${file.name}. Save it as JPEG first.`)
-  })
-  const scale = Math.min(1, LONGEST / Math.max(picture.width, picture.height))
+/** Draws the picture again, at most `longest` pixels long. The new file has no hidden notes about place and time any more. */
+export async function smaller(file: Blob, longest: number): Promise<{ blob: Blob; width: number; height: number }> {
+  const picture = await createImageBitmap(file)
+  const scale = Math.min(1, longest / Math.max(picture.width, picture.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(picture.width * scale)
   canvas.height = Math.round(picture.height * scale)
   canvas.getContext('2d')!.drawImage(picture, 0, 0, canvas.width, canvas.height)
   picture.close()
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.82))
-  if (!blob) throw new Error('The photo could not be stored.')
-  const photo = { id: newId(), width: canvas.width, height: canvas.height }
+  if (!blob) throw new Error('The photo could not be drawn.')
+  return { blob, width: canvas.width, height: canvas.height }
+}
+
+export async function addPhoto(file: File): Promise<{ photo: Photo; facts: PhotoFacts }> {
+  const facts = readExif(await file.slice(0, 256 * 1024).arrayBuffer())
+  const { blob, width, height } = await smaller(file, LONGEST).catch(() => {
+    throw new Error(`This browser cannot open ${file.name}. Save it as JPEG first.`)
+  })
+  const photo = { id: newId(), width, height }
   await set(photo.id, blob, store)
   return { photo, facts }
 }

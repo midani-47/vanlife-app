@@ -28,6 +28,9 @@ export const COUNTRIES = rulesFile.countries as Country[]
 export const RULES_CHECKED = rulesFile.checked
 const byCode = new Map(COUNTRIES.map((c) => [c.cc, c]))
 export const country = (cc: string | null | undefined) => (cc ? byCode.get(cc) : undefined)
+/** The English name, also of a country without an entry in the rules. */
+export const countryName = (cc: string): string =>
+  country(cc)?.name ?? (cc === 'GB-NIR' ? 'Northern Ireland' : new Intl.DisplayNames('en-GB', { type: 'region' }).of(cc) ?? cc)
 
 export const STATUS_WORDS: Record<Status, { short: string; long: string }> = {
   ok: { short: 'Allowed', long: 'Sleeping in a legally parked van is allowed' },
