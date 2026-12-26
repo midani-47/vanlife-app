@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 
 /** Every file below a folder, as paths relative to it. */
 function walk(folder: string, root = folder): string[] {
@@ -22,7 +22,7 @@ function offlineWorker(): Plugin {
     name: 'offline-worker',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const built = Object.keys(bundle).filter((f) => !f.endsWith('.map'))
+      const built = Object.keys(bundle).filter((f) => !/\.(map|woff)$/.test(f)) // every browser that runs this app takes the woff2 fonts
       const still = walk('public').filter((f) => !f.startsWith('data') && !f.startsWith('.') && f !== 'og.png')
       const files = ['./', ...new Set([...built, ...still])].filter((f) => f !== 'index.html')
       const source = readFileSync('src/sw.js', 'utf8')
@@ -40,20 +40,23 @@ function offlineWorker(): Plugin {
   }
 }
 
-/** Search engines stay out until public/config.json names someone to contact. */
-function previewUntilContact(): Plugin {
+/** What index.html has to know from public/config.json. */
+function fromConfig(): Plugin {
   return {
-    name: 'preview-until-contact',
+    name: 'from-config',
     transformIndexHtml() {
-      const { contactEmail } = JSON.parse(readFileSync('public/config.json', 'utf8'))
-      return contactEmail ? [] : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' }]
+      const { contactEmail, services } = JSON.parse(readFileSync('public/config.json', 'utf8'))
+      const tags: HtmlTagDescriptor[] = [{ tag: 'link', attrs: { rel: 'preconnect', href: services.map, crossorigin: true }, injectTo: 'head' }]
+      // Search engines stay out until the file names someone to contact.
+      if (!contactEmail) tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' })
+      return tags
     },
   }
 }
 
 export default defineConfig({
   base: './', // works in any folder, also under username.github.io/repository/
-  plugins: [react(), offlineWorker(), previewUntilContact()],
+  plugins: [react(), offlineWorker(), fromConfig()],
   build: { target: 'es2023', chunkSizeWarningLimit: 2000 }, // the map library alone has 1.1 MB; it is stored on the device after the first visit
   worker: { format: 'es' }, // the map library starts its helper as a module
   test: { include: ['tests/unit/**/*.test.ts'] },

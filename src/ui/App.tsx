@@ -40,10 +40,12 @@ function onHit(h: Hit) {
 
 function MapBox({ theme }: { theme: Theme }) {
   const box = useRef<HTMLDivElement>(null)
-  const [works, setWorks] = useState(true)
+  const [state, setState] = useState<'ready' | 'blind' | 'missing'>('ready')
   const hills = useSaved((s) => s.hills)
+  useEffect(() => setLook(theme, hills), [theme, hills])
   useEffect(() => {
-    const ok = startMap(box.current!, theme, {
+    const stop = startFeeds()
+    const map = startMap(box.current!, {
       hit: onHit,
       empty: () => {
         if (screenNow().at === 'map' || screenNow().at === 'rules') live.set({ sheet: 'low' })
@@ -53,16 +55,14 @@ function MapBox({ theme }: { theme: Theme }) {
         go(link.point(p))
       },
     })
-    setWorks(ok)
-    return ok ? startFeeds() : undefined
-    // The map starts once; a new theme only changes its look below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    void map.then(setState)
+    return stop
   }, [])
-  useEffect(() => setLook(theme, hills), [theme, hills])
   return (
     <div className="map">
       <div ref={box} className="map-inner" />
-      {!works && <p className="map-off">This browser cannot draw the map (WebGL is switched off). Lists, trips and your van still work.</p>}
+      {state === 'blind' && <p className="map-off">This browser cannot draw the map (WebGL is switched off). Lists, trips and your van still work.</p>}
+      {state === 'missing' && <p className="map-off">The map did not load. <button type="button" className="text-button" onClick={() => location.reload()}>Try again</button></p>}
     </div>
   )
 }

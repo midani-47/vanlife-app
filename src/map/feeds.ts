@@ -11,7 +11,7 @@ import { fit, tooLow } from '../lib/van'
 import { currentTrip, live, saved, toast } from '../state/store'
 import { screenNow } from '../state/nav'
 import { fitBounds, flyTo, hideSpot, mapMode, point, show } from './map'
-import { SIGNS_FROM } from './style'
+import { DOTS_UNTIL, SIGNS_FROM } from './style'
 
 const ORDER: Record<SleepKind, number> = { stopover: 0, campsite: 1, parking: 2, rest_area: 3, services: 4 }
 
@@ -29,6 +29,20 @@ function dataProblem() {
   if (warned) return
   warned = true
   toast(live.get().online ? 'The place data did not load. Please reload the page.' : 'You are offline and this area was not saved.')
+}
+
+let dots = false
+/** The file with the dots is large, so it is only loaded when somebody zooms out that far. */
+async function feedDots() {
+  const { bounds, zoom } = live.get()
+  if (dots || !bounds || zoom > DOTS_UNTIL) return
+  dots = true
+  try {
+    show('density', (await loadOverview()).map(([lat, lon, n]) => point({ lat: lat / 100, lon: lon / 100 }, { n })))
+  } catch {
+    dots = false
+    dataProblem()
+  }
 }
 
 async function feedSpots() {
@@ -161,10 +175,6 @@ export function showChosen(p: LatLon | null, spot?: Spot | null) {
 }
 
 export function startFeeds(): () => void {
-  loadOverview()
-    .then((cells) => show('density', cells.map(([lat, lon, n]) => point({ lat: lat / 100, lon: lon / 100 }, { n }))))
-    .catch(dataProblem)
-
   let last = { ...live.get() }
   let before = saved.get()
   // The feeds may change the state themselves and so call these functions
@@ -173,6 +183,7 @@ export function startFeeds(): () => void {
     const old = last
     const now = (last = { ...live.get() })
     if (now.bounds !== old.bounds) {
+      void feedDots()
       void feedSpots()
       void feedNeeds()
       void feedBridges()
@@ -198,6 +209,7 @@ export function startFeeds(): () => void {
   addEventListener('hashchange', onScreen)
   onScreen()
   feedMe()
+  void feedDots()
   void feedSpots()
   return () => {
     stop.forEach((s) => s())

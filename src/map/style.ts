@@ -11,6 +11,8 @@ export type Theme = 'day' | 'night'
 
 /** From this zoom on there are single signs instead of dots. */
 export const SIGNS_FROM = 6.8
+/** Zoomed out further than this, dots show where many places are. */
+export const DOTS_UNTIL = 7.4
 
 const COLORS = {
   day: {
@@ -102,7 +104,7 @@ export function makeStyle(theme: Theme, hills: boolean): StyleSpecification {
 
     // How many places there are, while single signs would only be a blur.
     {
-      id: 'density', type: 'circle', source: 'density', maxzoom: 7.4,
+      id: 'density', type: 'circle', source: 'density', maxzoom: DOTS_UNTIL,
       paint: {
         'circle-color': '#0a5aa8',
         'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 3, ['+', 0.7, ['*', 0.16, ['sqrt', ['get', 'n']]]], 7.4, ['+', 2.4, ['*', 1.5, ['sqrt', ['get', 'n']]]]],

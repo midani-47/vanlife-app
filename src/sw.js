@@ -14,7 +14,9 @@ const MOST_TILES = 1200
 const HERE = new URL('./', self.location).href
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES.map((f) => new Request(new URL(f, HERE), { cache: 'reload' })))))
+  // A file in assets/ never changes under the same name, so the copy that the browser just loaded will do.
+  const get = (f) => new Request(new URL(f, HERE), { cache: f.startsWith('assets/') ? 'default' : 'reload' })
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES.map(get))))
 })
 
 self.addEventListener('activate', (e) => {

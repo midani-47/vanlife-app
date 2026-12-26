@@ -358,7 +358,7 @@ export function SharedTrip({ data }: { data: string }) {
       <h1>{trip.name}</h1>
       <p>Somebody shared this trip with you: {plural(trip.stops.length, 'stop')}, {plural(trip.stops.reduce((n, s) => n + s.nights, 0), 'night')}.</p>
       <ol className="road">
-        {trip.stops.map((s) => <li key={s.key}><div className="stop"><TownSign>{s.name}</TownSign><p className="stop-when">{plural(s.nights, 'night')}</p></div></li>)}
+        {trip.stops.map((s, i) => <li key={s.key}><div className="stop"><TownSign>{s.name}</TownSign><p className="stop-when">{s.nights ? plural(s.nights, 'night') : i ? 'Just passing through' : 'Start'}</p></div></li>)}
       </ol>
       <div className="actions">
         <button

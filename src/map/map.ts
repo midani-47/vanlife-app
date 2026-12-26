@@ -3,51 +3,64 @@
  * it what to show. Nothing outside src/map talks to MapLibre directly.
  */
 import type { Feature, FeatureCollection } from 'geojson'
-import * as maplibregl from 'maplibre-gl'
-import 'maplibre-gl/dist/maplibre-gl.css'
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+import type * as maplibregl from 'maplibre-gl'
 import { countryAt, country } from '../lib/countries'
 import { distanceKm, type Bounds, type LatLon } from '../lib/geo'
 import { live, saved } from '../state/store'
 import { addPriceSign, addSigns } from './signs'
 import { makeStyle, NOT_WITH_RULES, SIGNS_FROM, type Theme } from './style'
 
-maplibregl.setWorkerUrl(workerUrl)
-
 export type SourceName = 'density' | 'route' | 'needs' | 'bridges' | 'spots' | 'stops' | 'me' | 'chosen'
 export type Hit = { layer: string; properties: Record<string, unknown>; at: LatLon }
 
 let map: maplibregl.Map | null = null
-let look = ''
+let look: { theme: Theme; hills: boolean } = { theme: 'day', hills: false }
 const data = new Map<SourceName, FeatureCollection>()
 let mode: 'places' | 'trip' | 'rules' = 'places'
 let viewBefore: { center: [number, number]; zoom: number } | null = null
 let hidden = ''
 let padding = { top: 0, bottom: 0, left: 0, right: 0 }
+let wish: (() => void) | null = null
+let still = false
+
+/** Moves the map. If it has not arrived yet, the last wish is granted as soon as it has. */
+function move(run: () => void) {
+  if (map) run()
+  else wish = run
+}
+
+let drawn: () => void
+/** Resolves when the first map is complete on the screen. */
+export const firstMap = new Promise<void>((done) => (drawn = done))
 
 export type MapEvents = { hit: (h: Hit) => void; empty: (p: LatLon) => void; hold: (p: LatLon) => void }
 
-export function startMap(container: HTMLElement, theme: Theme, events: MapEvents): boolean {
+/** "blind" is a browser without WebGL, "missing" a connection that broke off. The rest of the app works without the map. */
+export async function startMap(container: HTMLElement, events: MapEvents): Promise<'ready' | 'blind' | 'missing'> {
   if (map) {
     // The page was rebuilt around the map (only happens while developing).
     container.replaceWith(map.getContainer())
-    return true
+    return 'ready'
   }
-  const { view, hills } = saved.get()
-  look = theme + hills
+  const engine = await import('./engine').catch(() => null)
+  if (!engine) return 'missing'
+  const { view } = saved.get()
   try {
-    map = new maplibregl.Map({
-      container, style: makeStyle(theme, hills), center: [view.lon, view.lat], zoom: view.zoom, minZoom: 2.5, maxZoom: 18,
+    map = new engine.Map({
+      container, style: makeStyle(look.theme, look.hills), center: [view.lon, view.lat], zoom: view.zoom, minZoom: 2.5, maxZoom: 18,
       attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: 150,
     })
   } catch {
-    return false // no WebGL: the rest of the app works without the map
+    return 'blind'
   }
   map.jumpTo({ padding }) // the sheet was there before the map
+  still = true // no flight across the country on the first picture
+  wish?.()
+  still = false
   map.setMissingStyleImageResolver((name) => addPriceSign(map!, name))
   map.touchZoomRotate.disableRotation()
   map.keyboard.disableRotation()
-  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right')
+  map.addControl(new engine.AttributionControl({ compact: true }), 'bottom-right')
   map.on('style.load', () => {
     addSigns(map!)
     for (const [name, value] of data) source(name)?.setData(value)
@@ -72,8 +85,9 @@ export function startMap(container: HTMLElement, theme: Theme, events: MapEvents
   // The library writes failed tiles to the console by default; offline that is normal.
   map.on('error', () => undefined)
   map.once('load', report)
+  map.once('idle', drawn)
   if (import.meta.env.DEV || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) Object.assign(window, { map })
-  return true
+  return 'ready'
 }
 
 /** iPhones send no "contextmenu" for a long press, so it is measured here. */
@@ -128,13 +142,15 @@ export function hideSpot(id: string) {
  * its sign. A trip is about the road, so the places wait until you zoom in.
  */
 export function mapMode(next: typeof mode) {
-  if (!map || next === mode) return
+  if (next === mode) return
   const before = mode
   mode = next
   paintMode()
-  if (mode === 'rules') viewBefore = { center: map.getCenter().toArray(), zoom: map.getZoom() }
+  const { view } = saved.get()
+  if (mode === 'rules') viewBefore = map ? { center: map.getCenter().toArray(), zoom: map.getZoom() } : { center: [view.lon, view.lat], zoom: view.zoom }
   else if (before === 'rules' && viewBefore) {
-    map.jumpTo({ ...viewBefore, padding })
+    const back = viewBefore
+    move(() => map!.jumpTo({ ...back, padding }))
     viewBefore = null
   }
 }
@@ -149,9 +165,9 @@ function paintMode() {
 }
 
 export function setLook(theme: Theme, hills: boolean) {
-  if (!map || look === theme + hills) return
-  look = theme + hills
-  map.setStyle(makeStyle(theme, hills), { diff: false })
+  if (look.theme === theme && look.hills === hills) return
+  look = { theme, hills }
+  map?.setStyle(makeStyle(theme, hills), { diff: false })
 }
 
 /** Parts of the map that are covered by the sheet or the search sign. */
@@ -161,34 +177,34 @@ export function setPadding(p: { top: number; bottom: number }) {
   map?.easeTo({ padding, duration: 250 })
 }
 
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const calm = () => still || matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function flyTo(p: LatLon, zoom?: number) {
-  if (!map) return
-  const target = { center: [p.lon, p.lat] as [number, number], zoom: zoom ?? Math.max(map.getZoom(), 12), padding }
-  if (calm()) map.jumpTo(target)
-  else map.flyTo({ ...target, speed: 1.8, maxDuration: 1600 })
-}
+export const flyTo = (p: LatLon, zoom?: number) =>
+  move(() => {
+    const target = { center: [p.lon, p.lat] as [number, number], zoom: zoom ?? Math.max(map!.getZoom(), 12), padding }
+    if (calm()) map!.jumpTo(target)
+    else map!.flyTo({ ...target, speed: 1.8, maxDuration: 1600 })
+  })
 
 /** Moves only as far as needed so that a point can be seen. */
-export function reveal(p: LatLon) {
-  if (!map) return
-  const { x, y } = map.project([p.lon, p.lat])
-  const box = map.getContainer().getBoundingClientRect()
-  const inside = x > 40 && x < box.width - 40 && y > padding.top + 70 && y < box.height - padding.bottom - 20
-  if (!inside || map.getZoom() < 8) flyTo(p, Math.max(map.getZoom(), 11))
-}
+export const reveal = (p: LatLon) =>
+  move(() => {
+    const { x, y } = map!.project([p.lon, p.lat])
+    const box = map!.getContainer().getBoundingClientRect()
+    const inside = x > 40 && x < box.width - 40 && y > padding.top + 70 && y < box.height - padding.bottom - 20
+    if (!inside || map!.getZoom() < 8) flyTo(p, Math.max(map!.getZoom(), 11))
+  })
 
 /** The margin comes on top of what the sheet and the search sign cover. */
-export function fitBounds(b: Bounds, maxZoom = 13, margin = 50) {
-  if (!map) return
-  // The sheet may be moving right now, and a new flight would cut that movement
-  // off. So its end is set first, in a way that nothing jumps on the screen.
-  const { clientWidth, clientHeight } = map.getContainer()
-  const middle: [number, number] = [clientWidth / 2, (padding.top + clientHeight - padding.bottom) / 2]
-  map.jumpTo({ center: map.unproject(middle), padding })
-  map.fitBounds([[b.w, b.s], [b.e, b.n]], { padding: margin, maxZoom, duration: calm() ? 0 : 900 })
-}
+export const fitBounds = (b: Bounds, maxZoom = 13, margin = 50) =>
+  move(() => {
+    // The sheet may be moving right now, and a new flight would cut that movement
+    // off. So its end is set first, in a way that nothing jumps on the screen.
+    const { clientWidth, clientHeight } = map!.getContainer()
+    const middle: [number, number] = [clientWidth / 2, (padding.top + clientHeight - padding.bottom) / 2]
+    map!.jumpTo({ center: map!.unproject(middle), padding })
+    map!.fitBounds([[b.w, b.s], [b.e, b.n]], { padding: margin, maxZoom, duration: calm() ? 0 : 900 })
+  })
 
 export const zoomBy = (step: number) => map?.easeTo({ zoom: map.getZoom() + step, duration: calm() ? 0 : 250 })
 export const resizeMap = () => map?.resize()
@@ -229,5 +245,3 @@ function reportTown() {
   if (!town) town = country(countryAt(center))?.name ?? (zoom < 5.5 ? 'Europe' : '')
   if (town && town !== live.get().town) live.set({ town })
 }
-
-export const mapReady = () => map !== null
