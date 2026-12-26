@@ -36,12 +36,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+      contents: write # writes the branch gh-pages
+      pages: read
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -50,50 +48,32 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Fetch the latest place data
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p public/data
           gh release download data --pattern data.tar.gz --output data.tar.gz
           tar -xzf data.tar.gz -C public/data
           test -s public/data/meta.json
       - run: npm run build
-      - uses: actions/configure-pages@v6
-      - id: files
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-      # The usual action for this, deploy-pages, names every version after the commit. GitHub ignores a version
-      # that it knows already and still reports success, so new place data without a new commit would never
-      # appear (github.com/actions/deploy-pages/issues/383). Here every run has a name of its own.
-      - id: pages
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const { data: site } = await github.request('POST /repos/{owner}/{repo}/pages/deployments', {
-              ...context.repo,
-              artifact_id: ${{ steps.files.outputs.artifact_id }},
-              pages_build_version: `${context.runId}-${process.env.GITHUB_RUN_ATTEMPT}`,
-              oidc_token: await core.getIDToken(),
-            })
-            core.setOutput('page_url', site.page_url)
-            for (let i = 0; i < 100; i++) {
-              await new Promise((done) => setTimeout(done, 5000))
-              const { data } = await github.request('GET /repos/{owner}/{repo}/pages/deployments/{id}', { ...context.repo, id: site.id })
-              core.info(data.status)
-              if (data.status === 'succeed') return
-              if (/_(failed|cancelled|lost)$/.test(data.status)) break
-            }
-            core.setFailed('GitHub did not publish the site.')
+      # The branch gh-pages holds exactly the site that is online, without older versions. The newer way, the action
+      # deploy-pages, ignores new place data if there is no new commit: github.com/actions/deploy-pages/issues/383
+      - name: Publish
+        working-directory: dist
+        run: |
+          touch .nojekyll # the files are finished, nothing to convert
+          git init --quiet --initial-branch=gh-pages
+          git add --all
+          git -c user.name="GitHub Actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet --message="Site of $GITHUB_SHA"
+          git push --quiet --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" gh-pages
       - name: Compare the site with what was built # GitHub's cache may show the old version for ten minutes
         run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url) || { echo "::warning::Choose the branch gh-pages under Settings, Pages."; exit 0; }
           for i in $(seq 40); do
+            sleep 20
             same=yes
             for file in index.html data/meta.json; do
-              curl -sf "${{ steps.pages.outputs.page_url }}$file" | cmp -s - "dist/$file" || same=no
+              curl -sfL "${site%/}/$file" | cmp -s - "dist/$file" || same=no
             done
-            [ $same = yes ] && echo "The new version is online." && exit 0
-            sleep 20
+            if [ $same = yes ]; then echo "The new version is online."; exit 0; fi
           done
           echo "::error::The site still shows an older version."
           exit 1
