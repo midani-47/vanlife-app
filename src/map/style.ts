@@ -15,6 +15,8 @@ export type Theme = 'day' | 'night'
 
 /** From this zoom on there are single signs instead of dots. */
 export const SIGNS_FROM = 6.8
+/** From this zoom on the map marks what your van does not fit under. */
+export const LIMITS_FROM = 11
 /** Zoomed out further than this, dots show where many places are. */
 export const DOTS_UNTIL = 7.4
 
@@ -157,10 +159,11 @@ export function makeStyle(theme: Theme, hills: boolean): StyleSpecification {
       layout: { 'icon-image': ['concat', 'need-', ['get', 'kind']], 'icon-size': byZoom(8, 0.62, 13, 0.95, 16, 1.1), 'symbol-sort-key': ['get', 'sort'], 'icon-padding': 1 },
     },
     {
-      id: 'bridges', type: 'symbol', source: 'bridges', minzoom: 9,
+      // Never without its number: an empty red ring means "closed to all vehicles".
+      id: 'bridges', type: 'symbol', source: 'bridges', minzoom: LIMITS_FROM,
       layout: {
-        'icon-image': 'height', 'icon-size': byZoom(9, 0.5, 13, 0.85, 16, 1.05), 'text-field': ['step', ['zoom'], '', 11.5, ['get', 'label']],
-        'text-font': BOLD, 'text-size': byZoom(11.5, 9, 13, 11, 16, 13.4), 'text-offset': [0, -0.09], 'symbol-sort-key': ['get', 'height'], 'icon-padding': 1, 'text-padding': 0, 'text-optional': true,
+        'icon-image': 'height', 'icon-size': byZoom(LIMITS_FROM, 0.78, 13, 0.88, 16, 1.05), 'text-field': ['get', 'label'],
+        'text-font': BOLD, 'text-size': byZoom(LIMITS_FROM, 10.6, 13, 11.8, 16, 13.6), 'text-offset': [0, -0.09], 'symbol-sort-key': ['get', 'height'], 'icon-padding': 1, 'text-padding': 0,
       },
       paint: { 'text-color': '#16181b' },
     },

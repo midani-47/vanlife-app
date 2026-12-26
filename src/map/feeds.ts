@@ -11,7 +11,7 @@ import { fit, tooLow } from '../lib/van'
 import { currentTrip, live, saved, toast } from '../state/store'
 import { screenNow } from '../state/nav'
 import { fitBounds, flyTo, hideSpot, mapMode, point, show } from './map'
-import { DOTS_UNTIL, SIGNS_FROM } from './style'
+import { DOTS_UNTIL, LIMITS_FROM, SIGNS_FROM } from './style'
 
 const ORDER: Record<SleepKind, number> = { stopover: 0, campsite: 1, parking: 2, rest_area: 3, services: 4 }
 
@@ -101,7 +101,7 @@ async function feedBridges() {
   const mine = ++turn.bridges
   const { bounds, zoom } = live.get()
   const { filters, van } = saved.get()
-  if (!bounds || !filters.bridges || zoom < 9) return show('bridges', [])
+  if (!bounds || !filters.bridges || zoom < LIMITS_FROM) return show('bridges', [])
   const list = await limitsIn(grow(bounds, 0.1)).catch(() => null)
   if (mine !== turn.bridges || !list) return
   show(
