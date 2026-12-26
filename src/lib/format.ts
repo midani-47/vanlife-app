@@ -1,8 +1,8 @@
-/** Numbers and times the way people say them. 24-hour clock, metric units. */
+/** Numbers and times the way people say them. 24-hour clock, metric units, and never a line break between a number and its unit. */
 
 export function km(x: number): string {
-  if (x < 0.95) return `${Math.max(50, Math.round((x * 1000) / 50) * 50)} m`
-  return x < 10 ? `${x.toFixed(1)} km` : `${Math.round(x).toLocaleString('en-GB')} km`
+  if (x < 0.95) return `${Math.max(50, Math.round((x * 1000) / 50) * 50)}\u00a0m`
+  return x < 10 ? `${x.toFixed(1)}\u00a0km` : `${Math.round(x).toLocaleString('en-GB')}\u00a0km`
 }
 
 export function duration(hours: number): string {

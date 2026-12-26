@@ -5,7 +5,6 @@ import { countriesAlong, country, ROAD_WORDS, STATUS_WORDS } from '../lib/countr
 import { count, clock, day, duration, km, plural } from '../lib/format'
 import { lineBounds } from '../lib/geo'
 import { legKey, routeAll, type Leg } from '../lib/route'
-import type { Place } from '../lib/search'
 import { googleTrip, newId, pack, saveFile, toGpx, tripFromShare, tripToShare, unpack } from '../lib/share'
 import { fact, SLEEP_WORDS } from '../lib/spots'
 import { breakLeg, inspectLeg, tankStops, timeline, totals, type LegInfo, type Stop, type Tank, type Trip } from '../lib/trip'
@@ -13,7 +12,7 @@ import { metres } from '../lib/van'
 import { plateText } from '../lib/filter'
 import { fitBounds, flyTo } from '../map/map'
 import { go, link } from '../state/nav'
-import { changeTrip, currentTrip, live, newTrip, rememberLegs, saved, toast, useSaved } from '../state/store'
+import { addStop, changeTrip, currentTrip, live, newTrip, rememberLegs, saved, toast, useSaved } from '../state/store'
 import { NumberField, Problem, Section, Switch, TitleField, Waiting } from './bits'
 import { shareLink } from './Place'
 import { PlaceSearch } from './Search'
@@ -101,8 +100,8 @@ const moveStop = (index: number, by: number) =>
     stops.splice(index + by, 0, x)
     return { ...t, stops }
   })
-const insertStop = (stop: Omit<Stop, 'key'>, index?: number) =>
-  changeTrip((t) => ({ ...t, stops: index === undefined ? [...t.stops, { ...stop, key: newId() }] : [...t.stops.slice(0, index), { ...stop, key: newId() }, ...t.stops.slice(index)] }))
+const insertStop = (stop: Omit<Stop, 'key'>, index: number) =>
+  changeTrip((t) => ({ ...t, stops: [...t.stops.slice(0, index), { ...stop, key: newId() }, ...t.stops.slice(index)] }))
 
 function StopCard({ stop, index, last, when }: { stop: Stop; index: number; last: number; when: ReturnType<typeof timeline>[number] }) {
   const [open, setOpen] = useState(false)
@@ -219,16 +218,17 @@ function CountryList({ legs }: { legs: (Leg | undefined)[] }) {
   )
 }
 
-function AddStop({ first = false }: { first?: boolean }) {
+/** For a first look at what the planner does. */
+const EXAMPLE = [
+  { name: 'Salzburg', lat: 47.7981, lon: 13.0465, nights: 0 },
+  { name: 'Bled', lat: 46.3684, lon: 14.1146, nights: 2 },
+  { name: 'Rovinj', lat: 45.0812, lon: 13.6387, nights: 3 },
+]
+const showExample = () => changeTrip((t) => ({ ...t, name: 'Example: from the Alps to the sea', stops: EXAMPLE.map((s) => ({ ...s, key: newId() })) }))
+
+function AddStop() {
   const [open, setOpen] = useState(false)
-  const places = useSaved((s) => s.places)
-  const add = (p: Pick<Place, 'name' | 'lat' | 'lon'>) => {
-    const known = places.find((x) => x.lat === p.lat && x.lon === p.lon)
-    // The first stop is where you set off, so nobody sleeps there unless you say so.
-    insertStop({ name: p.name, lat: p.lat, lon: p.lon, nights: first ? 0 : 1, ...(known && /^[nwr]\d+$/.test(known.id) ? { spot: known.id, kind: known.kind } : {}) })
-    setOpen(false)
-  }
-  if (open) return <PlaceSearch label="Add a town, address or coordinates" onClose={() => setOpen(false)} onPick={add} />
+  if (open) return <PlaceSearch label="Add a town, address or coordinates" onClose={() => setOpen(false)} onPick={(p) => { addStop(p); setOpen(false) }} />
   return <button type="button" className="button wide-button" onClick={() => setOpen(true)}><Plus size={20} aria-hidden="true" /> Add a stop</button>
 }
 
@@ -255,8 +255,9 @@ export function TripScreen() {
     return (
       <div className="trip">
         <h1>Plan a trip</h1>
-        <p>Add your stops. You get a route that fits the height of your van, the arrival time against the sunset, places to break long drives, and the point where you should empty and fill the tanks.</p>
-        <AddStop first />
+        <p>Add your stops. You get a route that fits the height of your van, places to break long drives, a warning when you would arrive after dark, and the point where you should empty and fill the tanks.</p>
+        <AddStop />
+        <button type="button" className="button quiet wide-button" onClick={showExample}>Show me an example</button>
         {trips.filter((t) => t.stops.length).length > 0 && <Section title="Your other trips">{trips.filter((t) => t.stops.length).map((t) => <button key={t.id} type="button" className="text-button" onClick={() => saved.set({ trip: t.id })}>{t.name}</button>)}</Section>}
       </div>
     )

@@ -7,7 +7,7 @@ const NOW = Date.UTC(2026, 11, 25, 12) // Friday noon
 const HOUR = 3_600_000
 
 describe('words for numbers', () => {
-  it('distances', () => expect([0.02, 0.34, 1.234, 12.6, 1234].map(km)).toEqual(['50 m', '350 m', '1.2 km', '13 km', '1,234 km']))
+  it('distances', () => expect([0.02, 0.34, 1.234, 12.6, 1234].map(km)).toEqual(['50\u00a0m', '350\u00a0m', '1.2\u00a0km', '13\u00a0km', '1,234\u00a0km']))
   it('durations', () => expect([0.5, 1, 2.26, 2.99, 11.5].map(duration)).toEqual(['30 min', '1 h', '2 h 15 min', '3 h', '11 h 30 min']))
   it('days', () => expect([20, 48, 80, 300].map(days)).toEqual(['20 hours', '2 days', '3.3 days', '13 days']))
   it('degrees with a real minus', () => expect(degrees(-3.4)).toBe('\u22123\u00a0°C'))

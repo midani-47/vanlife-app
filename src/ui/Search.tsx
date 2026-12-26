@@ -5,7 +5,8 @@ import { distanceKm, type LatLon } from '../lib/geo'
 import { searchPlaces, village, type Place } from '../lib/search'
 import { showAround } from '../map/feeds'
 import { flyTo } from '../map/map'
-import { live, toast, useLive, useSaved } from '../state/store'
+import { screenNow } from '../state/nav'
+import { addStop, live, toast, useLive, useSaved } from '../state/store'
 
 export function PlaceSearch({ onPick, onClose, label = 'Search a town, street or coordinates', near }: {
   onPick: (p: Place) => void
@@ -105,6 +106,8 @@ export function TownSearch() {
           // A town is asked for to sleep near it, a street or a region to see just that.
           if (p.zoom > 11 && p.zoom < 14) void showAround(p, p.zoom)
           else flyTo(p, p.zoom)
+          // Who searches while planning a trip mostly wants to go there.
+          if (screenNow().at === 'trip') toast(p.name, { label: 'Add to trip', run: () => addStop(p) })
         }}
       />
     )

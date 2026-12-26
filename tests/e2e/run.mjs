@@ -132,6 +132,21 @@ await step('a trip can be sent as a link', p, async () => {
   await see(friend, /at the wheel/)
   await friend.context().close()
 })
+const planner = await phone()
+await step('the example shows what the planner does', planner, async () => {
+  await open(planner, '#/trip')
+  await press(planner, 'Show me an example')
+  await see(planner, 'Rovinj')
+  await see(planner, /at the wheel/)
+})
+await step('a town found on the map becomes a stop', planner, async () => {
+  await press(planner, 'Search another place')
+  await planner.getByLabel('Search a town, street or coordinates').fill('Seest')
+  await press(planner, /Seestadt/)
+  await press(planner, 'Add to trip')
+  await planner.locator('.road').getByText('Seestadt').waitFor()
+})
+await planner.context().close()
 await step('the rules of a country with their sources', p, async () => {
   await open(p, '#/rules')
   await press(p, 'Austria', 'link')

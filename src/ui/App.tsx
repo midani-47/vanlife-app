@@ -1,5 +1,5 @@
 /** Puts the map, the panel and the tabs together. */
-import { BookOpen, Ellipsis, Map as MapIcon, Minus, Plus, Route, Scale, Van as VanIcon } from 'lucide-react'
+import { BookOpen, Ellipsis, Map as MapIcon, Minus, Plus, Route, Scale, Van as VanIcon, WifiOff } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { startFeeds } from '../map/feeds'
 import { flyTo, resizeMap, setLook, setPadding, startMap, zoomBy, type Hit } from '../map/map'
@@ -188,10 +188,8 @@ function Content({ screen }: { screen: Screen }) {
 
 function Toast() {
   const t = useLive((l) => l.toast)
-  const online = useLive((l) => l.online)
   return (
     <div className="toasts" aria-live="polite">
-      {!online && !t && <p className="toast quiet">Offline. Saved areas and your data still work.</p>}
       {t && (
         <p className="toast">
           {t.text}
@@ -215,6 +213,11 @@ export function App() {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'day' ? '#ffffff' : '#1d1f22')
   }, [theme])
+  // Said once; after that a small flag on the map is enough, so that nothing covers the buttons.
+  const online = useLive((l) => l.online)
+  useEffect(() => {
+    if (!online) toast('Offline. Saved areas and your data still work.')
+  }, [online])
   useEffect(() => {
     if (wide) setPadding({ top: 0, bottom: 0 })
     resizeMap()
@@ -241,6 +244,7 @@ export function App() {
           </div>
         )}
         {!wide && over && screen.at !== 'rules' && <div className="top-bar"><TownSearch /><LocateButton /></div>}
+        {!online && <p className="offline"><WifiOff size={16} aria-hidden="true" /> Offline</p>}
       </section>
       {wide ? (
         <div className="panel"><Tabs at={screen.at} /><main className="panel-body"><Content screen={screen} /></main></div>

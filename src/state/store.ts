@@ -54,7 +54,7 @@ export type Saved = {
 /** Opens the map near home without asking for the location. */
 function startView(): LatLon & { zoom: number } {
   const cities: Record<string, [number, number]> = {
-    Vienna: [48.2, 15.6], Berlin: [52.4, 13.2], Zurich: [47.2, 8.4], Rome: [42.3, 12.4], Paris: [48.4, 2.4], Madrid: [40.4, -3.9],
+    Vienna: [47.7, 13.6], Berlin: [52.4, 13.2], Zurich: [47.2, 8.4], Rome: [42.3, 12.4], Paris: [48.4, 2.4], Madrid: [40.4, -3.9],
     Lisbon: [39.1, -8.9], London: [51.6, -1.2], Dublin: [53.3, -7.2], Amsterdam: [52.2, 5.4], Brussels: [50.8, 4.6],
     Luxembourg: [49.7, 6.2], Copenhagen: [55.6, 10.8], Oslo: [60, 10.2], Stockholm: [59.3, 17.2], Helsinki: [60.6, 24.6],
     Prague: [49.9, 14.9], Warsaw: [52, 20.6], Budapest: [47.2, 19], Bratislava: [48.5, 18], Ljubljana: [46.1, 14.7],
@@ -244,6 +244,14 @@ export function changeTrip(change: (t: Trip) => Trip) {
     const made = change(newTrip())
     return { trips: [...s.trips, made], trip: made.id }
   })
+}
+
+/** Puts a town, an address or one of your saved places at the end of the trip. */
+export function addStop(p: LatLon & { name: string }) {
+  const known = saved.get().places.find((x) => x.lat === p.lat && x.lon === p.lon)
+  const spot = known && /^[nwr]\d+$/.test(known.id) ? { spot: known.id, kind: known.kind } : {}
+  // The first stop is where you set off, so nobody sleeps there unless you say so.
+  changeTrip((t) => ({ ...t, stops: [...t.stops, { key: newId(), name: p.name, lat: p.lat, lon: p.lon, nights: t.stops.length ? 1 : 0, ...spot }] }))
 }
 
 /** Keeps the driving lines of the last hundred legs, so that a trip opens offline. */
