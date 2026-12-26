@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { autonomy, explain, simulate } from '../../src/lib/stay'
-import { FULL, vanFrom, type Van } from '../../src/lib/van'
-import { nightOf, readWeather, type Weather } from '../../src/lib/weather'
+import { FULL, PRESETS, vanFrom, type Van } from '../../src/lib/van'
+import { nightOf, readWeather, withoutForecast, type Weather } from '../../src/lib/weather'
 
 const START = Date.UTC(2026, 5, 1, 0)
 const HOUR = 3_600_000
@@ -35,6 +35,18 @@ describe('how long can I stay?', () => {
     const h = hoursUntil(van, sameDays(22), 'battery')!
     expect(h / 24).toBeGreaterThan(4)
     expect(h / 24).toBeLessThan(4.6)
+  })
+  it('has an answer without a forecast, close to what full tanks give on the van screen', () => {
+    for (const { id } of PRESETS) {
+      const v = vanFrom(id)
+      const s = simulate(v, FULL, withoutForecast(START), { start: START, sky: 1 })!
+      expect([s.heatingHours, s.solarPerDay]).toEqual([0, 0])
+      for (const tank of autonomy(v).filter((t) => t.days < 11)) {
+        const days = (s.resources.find((r) => r.id === tank.id)!.ends! - START) / HOUR / 24
+        // The fridge has it a little easier than at the 25 degrees of the van screen, and at night only the fridge runs.
+        expect(Math.abs(days - tank.days), `${id} ${tank.id}`).toBeLessThan(0.17 * tank.days + 0.3)
+      }
+    }
   })
   it('names the first thing that ends', () => {
     const s = simulate(van, FULL, sameDays(22), { start: START, sky: 1 })!

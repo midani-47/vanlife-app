@@ -1,6 +1,6 @@
 /** Everything about one place, whether it is a known stopover or any point on the map. */
 import { BookOpen, CalendarCheck, Check, CircleHelp, Clock, Coins, Copy, ExternalLink, Hourglass, Navigation, Phone, Plus, Share2, Star, TriangleAlert, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { acrossTheBorder, countryAt, country, STATUS_WORDS, type Country } from '../lib/countries'
 import { boundsAround, distanceKm, type LatLon } from '../lib/geo'
 import { count, km, monthWord } from '../lib/format'
@@ -11,7 +11,7 @@ import {
   fact, findSpot, limitsIn, osmUrl, servicesNear, serviceFact, SERVICE_WORDS, SLEEP_WORDS, type Near, type Service, type ServiceKind, type SleepFact, type Spot,
 } from '../lib/spots'
 import { fit, metres, tooLow } from '../lib/van'
-import { getWeather } from '../lib/weather'
+import { getWeather, withoutForecast } from '../lib/weather'
 import { plateText, priceNote } from '../lib/filter'
 import { showChosen } from '../map/feeds'
 import { reveal } from '../map/map'
@@ -142,6 +142,8 @@ export function PlaceSheet({ id, at, name: givenName }: { id: string | null; at:
   const around = useLoad(key, () => servicesNear(at, 15))
   const bridges = useLoad(`${key}/${van.height}`, () => limitsIn(boundsAround(at, 3)).then((l) => l.filter((x) => tooLow(van, x.height)).length))
 
+  const calm = useMemo(() => withoutForecast(), [key]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const spot = place.data?.spot ?? null
   const gone = place.data !== null && !spot
   const kind = spot?.kind
@@ -224,18 +226,20 @@ export function PlaceSheet({ id, at, name: givenName }: { id: string | null; at:
         <button type="button" className="button quiet" onClick={slept}><BookOpen size={18} aria-hidden="true" /> I slept here</button>
       </div>
 
-      {weather.data ? (
-        <>
-          <HowLong
-            weather={weather.data} maxStay={limit}
-            dumpKm={around.data?.find((s) => s.kind === 'dump')?.km} waterKm={around.data?.find((s) => s.kind === 'water')?.km}
-          />
-          <Tonight weather={weather.data} surface={spot?.surface} />
-        </>
-      ) : weather.error ? (
-        <Problem again={weather.again}>{navigator.onLine ? 'The weather service does not answer right now.' : 'You are offline, and the forecast for this place was not loaded before.'}</Problem>
+      {weather.data || weather.error ? (
+        <HowLong
+          weather={weather.data ?? calm} blind={!weather.data} maxStay={limit}
+          dumpKm={around.data?.find((s) => s.kind === 'dump')?.km} waterKm={around.data?.find((s) => s.kind === 'water')?.km}
+        />
       ) : (
         <Waiting>Loading the forecast</Waiting>
+      )}
+      {weather.data && <Tonight weather={weather.data} surface={spot?.surface} />}
+      {weather.error && (
+        <section className="block">
+          <h2>Tonight</h2>
+          <Problem again={weather.again}>{navigator.onLine ? 'The weather service does not answer right now.' : 'You are offline, and the forecast for this place was not loaded before.'}</Problem>
+        </section>
       )}
 
       {spot && (

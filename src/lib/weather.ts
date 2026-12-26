@@ -94,6 +94,13 @@ export function readWeather(raw: Raw): Weather {
   return { lat: raw.latitude, lon: raw.longitude, zone: knownZone(raw.timezone, raw.utc_offset_seconds), offset: raw.utc_offset_seconds, hours, fetched: Date.now() }
 }
 
+/** Stands in when no forecast can be loaded: two weeks without sun, and mild enough to need no heater. */
+export function withoutForecast(from = Date.now()): Weather {
+  const first = Math.floor(from / 3_600_000) * 3_600_000
+  const hours = Array.from({ length: 14 * 24 }, (_, i) => ({ t: first + i * 3_600_000, temp: 19, rain: 0, snow: 0, code: 3, wind: 0, gust: 0, dir: 0, sun: 0 }))
+  return { lat: 0, lon: 0, offset: -new Date(from).getTimezoneOffset() * 60, hours, fetched: from }
+}
+
 /** Hour of the day (0 to 23) at the place, not on the phone. */
 export const localHour = (w: Pick<Weather, 'offset'>, t: number) => new Date(t + w.offset * 1000).getUTCHours()
 

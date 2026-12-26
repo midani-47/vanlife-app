@@ -147,8 +147,10 @@ function dayTable(stay: Stay, w: Weather) {
   return [...rows.entries()].slice(0, 8)
 }
 
-export function HowLong({ weather: w, maxStay, dumpKm, waterKm }: {
+export function HowLong({ weather: w, blind = false, maxStay, dumpKm, waterKm }: {
   weather: Weather
+  /** There is no forecast, the weather is a stand-in. */
+  blind?: boolean
   maxStay?: { hours: number; why: string } | null
   dumpKm?: number
   waterKm?: number
@@ -179,13 +181,13 @@ export function HowLong({ weather: w, maxStay, dumpKm, waterKm }: {
         </>
       ) : (
         <>
-          <p className="hero-number">Longer than the forecast</p>
+          <p className="hero-number">{blind ? 'Longer than two weeks' : 'Longer than the forecast'}</p>
           <p className="lead">Nothing runs out in the next {Math.floor((stay.until - stay.start) / (24 * HOUR))} days.</p>
         </>
       )}
       <Bars stay={stay} zone={w.zone} />
       <p className="note">
-        {chosen ? 'Calculated for your van' : 'Calculated for a typical 6 m van'} and {van.people === 1 ? 'one person' : `${van.people} people`} with the forecast for this spot.{' '}
+        {chosen ? 'Calculated for your van' : 'Calculated for a typical 6 m van'} and {van.people === 1 ? 'one person' : `${van.people} people`}{blind ? ', without sun and without heating, because there is no forecast.' : ' with the forecast for this spot.'}{' '}
         <a href={link.van()}>{chosen ? 'Change the van' : 'Set your own van'}</a>
       </p>
       <Section title="What is in your tanks now?" note={words ? undefined : 'Full'}>

@@ -290,6 +290,8 @@ await step('it opens without a connection', o, async () => {
   await see(o, 'Stellplatz am See')
   await open(o, '#/rules/AT')
   await see(o, 'Österreich')
+  await open(o, '#/place/n1/47.80000,13.04500')
+  await see(o, /without sun and without heating, because there is no forecast/)
 })
 await browser.close()
 
