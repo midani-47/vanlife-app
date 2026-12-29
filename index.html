@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Vanlife: where to sleep tonight, how long to stay</title>
+    <meta name="description" content="Free map for campervans: stopovers and campsites that fit your van, tonight's weather, how long your water and battery last, routes that respect your height, and the rules of 37 countries. No account, works offline." />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Vanlife" />
+    <meta property="og:description" content="Where can I sleep tonight, and how long can I stay? A free map for campervans." />
+    <meta property="og:image" content="https://midani-47.github.io/vanlife-app/og.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="preload" href="./config.json" as="fetch" crossorigin="anonymous" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple.png" />
+    <script>
+      // Before the first paint, so that a night screen never flashes white.
+      if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'night'
+    </script>
+    <script type="module" crossorigin src="./assets/index-ByaBnFtP.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BhOnP5oN.css">
+    <link rel="preload" href="https://tiles.openfreemap.org/planet" as="fetch" crossorigin="anonymous">
+    <meta name="robots" content="noindex">
+  </head>
+  <body>
+    <div id="root"><p class="start">Vanlife</p></div>
+    <script>
+      // A browser that is too old stumbles over the program. It gets a sentence instead of an empty page.
+      addEventListener('error', function () {
+        var start = document.querySelector('.start')
+        if (start) start.textContent = 'Vanlife did not start. This browser may be too old: please update it, or try another one.'
+      })
+    </script>
+    <noscript>This map needs JavaScript.</noscript>
+  </body>
+</html>
